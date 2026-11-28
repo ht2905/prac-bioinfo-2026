@@ -1,0 +1,1251 @@
+{
+    "report_multiqc_command": "/home/ht2905/miniforge3/envs/ngs/bin/multiqc --module bowtie2 --module hisat2 --title BT338IU Group 04 — HISAT2 Alignment QC (PRJNA964723) --filename group-04_hisat2_multiqc_report.html --outdir /home/ht2905/projects/prac-bioinfo-2026/group-project/multiqc-hisat2 --export --force /home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376031_hisat2.log /home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376032_hisat2.log /home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376033_hisat2.log /home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376034_hisat2.log /home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376035_hisat2.log /home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376036_hisat2.log",
+    "report_data_sources": {
+        "Bowtie 2 / HiSAT2": {
+            "all_sections": {
+                "SRR24376031_hisat2": "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376031_hisat2.log",
+                "SRR24376032_hisat2": "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376032_hisat2.log",
+                "SRR24376033_hisat2": "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376033_hisat2.log",
+                "SRR24376034_hisat2": "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376034_hisat2.log",
+                "SRR24376035_hisat2": "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376035_hisat2.log",
+                "SRR24376036_hisat2": "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376036_hisat2.log"
+            }
+        }
+    },
+    "report_general_stats_data": {
+        "bowtie2": {
+            "SRR24376031_hisat2": {
+                "total_reads": 9167929,
+                "paired_total": 9167929,
+                "paired_aligned_none": 215023,
+                "paired_aligned_one": 8804464,
+                "paired_aligned_multi": 148442,
+                "paired_aligned_discord_one": 55370,
+                "paired_aligned_mate_none": 170616,
+                "paired_aligned_mate_one": 142860,
+                "paired_aligned_mate_multi": 5830,
+                "overall_alignment_rate": 99.07,
+                "paired_aligned_mate_multi_halved": 2915.0,
+                "paired_aligned_mate_none_halved": 85308.0,
+                "paired_aligned_mate_one_halved": 71430.0
+            },
+            "SRR24376032_hisat2": {
+                "total_reads": 7047600,
+                "paired_total": 7047600,
+                "paired_aligned_none": 127807,
+                "paired_aligned_one": 6879803,
+                "paired_aligned_multi": 39990,
+                "paired_aligned_discord_one": 11398,
+                "paired_aligned_mate_none": 129963,
+                "paired_aligned_mate_one": 101475,
+                "paired_aligned_mate_multi": 1380,
+                "overall_alignment_rate": 99.08,
+                "paired_aligned_mate_multi_halved": 690.0,
+                "paired_aligned_mate_none_halved": 64981.5,
+                "paired_aligned_mate_one_halved": 50737.5
+            },
+            "SRR24376033_hisat2": {
+                "total_reads": 9291826,
+                "paired_total": 9291826,
+                "paired_aligned_none": 136380,
+                "paired_aligned_one": 9060352,
+                "paired_aligned_multi": 95094,
+                "paired_aligned_discord_one": 11092,
+                "paired_aligned_mate_none": 154075,
+                "paired_aligned_mate_one": 94054,
+                "paired_aligned_mate_multi": 2447,
+                "overall_alignment_rate": 99.17,
+                "paired_aligned_mate_multi_halved": 1223.5,
+                "paired_aligned_mate_none_halved": 77037.5,
+                "paired_aligned_mate_one_halved": 47027.0
+            },
+            "SRR24376034_hisat2": {
+                "total_reads": 7229110,
+                "paired_total": 7229110,
+                "paired_aligned_none": 101066,
+                "paired_aligned_one": 7079946,
+                "paired_aligned_multi": 48098,
+                "paired_aligned_discord_one": 10157,
+                "paired_aligned_mate_none": 108168,
+                "paired_aligned_mate_one": 72566,
+                "paired_aligned_mate_multi": 1084,
+                "overall_alignment_rate": 99.25,
+                "paired_aligned_mate_multi_halved": 542.0,
+                "paired_aligned_mate_none_halved": 54084.0,
+                "paired_aligned_mate_one_halved": 36283.0
+            },
+            "SRR24376035_hisat2": {
+                "total_reads": 6890820,
+                "paired_total": 6890820,
+                "paired_aligned_none": 123618,
+                "paired_aligned_one": 6700141,
+                "paired_aligned_multi": 67061,
+                "paired_aligned_discord_one": 7918,
+                "paired_aligned_mate_none": 136476,
+                "paired_aligned_mate_one": 92913,
+                "paired_aligned_mate_multi": 2011,
+                "overall_alignment_rate": 99.01,
+                "paired_aligned_mate_multi_halved": 1005.5,
+                "paired_aligned_mate_none_halved": 68238.0,
+                "paired_aligned_mate_one_halved": 46456.5
+            },
+            "SRR24376036_hisat2": {
+                "total_reads": 7788118,
+                "paired_total": 7788118,
+                "paired_aligned_none": 112875,
+                "paired_aligned_one": 7593707,
+                "paired_aligned_multi": 81536,
+                "paired_aligned_discord_one": 10298,
+                "paired_aligned_mate_none": 124577,
+                "paired_aligned_mate_one": 78331,
+                "paired_aligned_mate_multi": 2246,
+                "overall_alignment_rate": 99.2,
+                "paired_aligned_mate_multi_halved": 1123.0,
+                "paired_aligned_mate_none_halved": 62288.5,
+                "paired_aligned_mate_one_halved": 39165.5
+            }
+        }
+    },
+    "report_general_stats_headers": {
+        "bowtie2": {
+            "overall_alignment_rate": {
+                "title": "% Aligned",
+                "description": "overall alignment rate",
+                "max": 100,
+                "min": 0,
+                "suffix": "%",
+                "scale": "YlGn",
+                "namespace": "Bowtie 2 / HiSAT2",
+                "clean_rid": "bowtie_2_hisat2-overall_alignment_rate",
+                "rid": "bowtie_2_hisat2-overall_alignment_rate",
+                "placement": 1000
+            }
+        }
+    },
+    "report_creation_date": "2026-11-28, 15:29 +07",
+    "report_plot_data": {
+        "bowtie2_pe_plot": {
+            "id": "bowtie2_pe_plot",
+            "anchor": "bowtie2_pe_plot",
+            "plot_type": "bar plot",
+            "layout": {
+                "autosize": true,
+                "height": 320,
+                "hoverlabel": {
+                    "namelength": -1,
+                    "bgcolor": "white",
+                    "font": {
+                        "color": "rgba(60,60,60,1)"
+                    }
+                },
+                "margin": {
+                    "b": 65,
+                    "l": 60,
+                    "pad": 5,
+                    "r": 15,
+                    "t": 50
+                },
+                "showlegend": true,
+                "template": {
+                    "layout": {
+                        "colorway": [
+                            "#7cb5ec",
+                            "#434348",
+                            "#90ed7d",
+                            "#f7a35c",
+                            "#8085e9",
+                            "#f15c80",
+                            "#e4d354",
+                            "#2b908f",
+                            "#f45b5b",
+                            "#91e8e1"
+                        ],
+                        "font": {
+                            "color": "rgba(60,60,60,1)",
+                            "family": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', 'Liberation Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
+                        },
+                        "legend": {
+                            "font": {
+                                "color": "rgba(60,60,60,1)"
+                            }
+                        },
+                        "modebar": {
+                            "activecolor": "rgba(80, 80, 80, 1)",
+                            "bgcolor": "rgba(0, 0, 0, 0)",
+                            "color": "rgba(100, 100, 100, 0.5)"
+                        },
+                        "paper_bgcolor": "rgba(0,0,0,0)",
+                        "plot_bgcolor": "rgba(0,0,0,0)",
+                        "title": {
+                            "font": {
+                                "color": "rgba(60,60,60,1)",
+                                "size": 20
+                            }
+                        },
+                        "xaxis": {
+                            "color": "rgba(100,100,100,1)",
+                            "gridcolor": "rgba(128,128,128,0.15)",
+                            "spikecolor": "rgba(60,60,60,1)",
+                            "spikethickness": -3,
+                            "tickfont": {
+                                "color": "rgba(80,80,80,1)",
+                                "size": 10
+                            },
+                            "zerolinecolor": "rgba(128,128,128,0.2)"
+                        },
+                        "yaxis": {
+                            "color": "rgba(100,100,100,1)",
+                            "gridcolor": "rgba(128,128,128,0.15)",
+                            "spikecolor": "rgba(60,60,60,1)",
+                            "spikethickness": -3,
+                            "tickfont": {
+                                "color": "rgba(80,80,80,1)",
+                                "size": 10
+                            },
+                            "zerolinecolor": "rgba(128,128,128,0.2)"
+                        }
+                    }
+                },
+                "title": {
+                    "text": "Bowtie 2: PE Alignment Scores",
+                    "x": 0.5,
+                    "xanchor": "center"
+                },
+                "xaxis": {
+                    "automargin": true
+                },
+                "yaxis": {
+                    "automargin": true,
+                    "showgrid": false,
+                    "categoryorder": "trace",
+                    "type": "category"
+                },
+                "barmode": "relative",
+                "bargroupgap": 0,
+                "bargap": 0.2,
+                "legend": {
+                    "tracegroupgap": 0,
+                    "traceorder": "normal"
+                },
+                "hovermode": "y unified"
+            },
+            "datasets": [
+                {
+                    "plot_id": "bowtie2_pe_plot",
+                    "label": "1",
+                    "uid": "bowtie2_pe_plot",
+                    "dconfig": {
+                        "title": "Bowtie 2: PE Alignment Scores",
+                        "subtitle": "6 bars"
+                    },
+                    "layout": {
+                        "title": {
+                            "text": "Bowtie 2: PE Alignment Scores<br><sup>6 bars</sup>"
+                        },
+                        "xaxis": {
+                            "title": {
+                                "text": "# Reads"
+                            },
+                            "hoverformat": ",.2f",
+                            "ticksuffix": "",
+                            "autorangeoptions": {
+                                "clipmin": null,
+                                "clipmax": null,
+                                "minallowed": 0,
+                                "maxallowed": 9291826.0
+                            }
+                        },
+                        "yaxis": {
+                            "title": null,
+                            "hoverformat": null,
+                            "ticksuffix": "",
+                            "autorangeoptions": {
+                                "clipmin": null,
+                                "clipmax": null,
+                                "minallowed": null,
+                                "maxallowed": null
+                            }
+                        },
+                        "showlegend": true
+                    },
+                    "trace_params": {
+                        "hovertemplate": "<b></b>%{meta}: <b>%{x}</b><extra></extra>",
+                        "orientation": "h",
+                        "marker": {
+                            "line": {
+                                "width": 0
+                            }
+                        },
+                        "textposition": "inside",
+                        "insidetextanchor": "start"
+                    },
+                    "pct_range": {
+                        "xaxis": {
+                            "min": 0,
+                            "max": 100
+                        },
+                        "yaxis": {
+                            "min": 0,
+                            "max": 100
+                        }
+                    },
+                    "n_series": 6,
+                    "cats": [
+                        {
+                            "name": "PE mapped uniquely",
+                            "color": "rgb(32,86,143)",
+                            "data": [
+                                7593707.0,
+                                6700141.0,
+                                7079946.0,
+                                9060352.0,
+                                6879803.0,
+                                8804464.0
+                            ],
+                            "data_pct": [
+                                97.50374865917543,
+                                97.23285472556242,
+                                97.9366201371953,
+                                97.50884271832038,
+                                97.61909018673023,
+                                96.03547322410546
+                            ]
+                        },
+                        {
+                            "name": "PE mapped discordantly uniquely",
+                            "color": "rgb(92,148,202)",
+                            "data": [
+                                10298.0,
+                                7918.0,
+                                10157.0,
+                                11092.0,
+                                11398.0,
+                                55370.0
+                            ],
+                            "data_pct": [
+                                0.13222706692425565,
+                                0.11490649879114531,
+                                0.14050138952097838,
+                                0.11937373773464978,
+                                0.16172881548328508,
+                                0.603953193791095
+                            ]
+                        },
+                        {
+                            "name": "PE one mate mapped uniquely",
+                            "color": "rgb(149,206,256)",
+                            "data": [
+                                39165.5,
+                                46456.5,
+                                36283.0,
+                                47027.0,
+                                50737.5,
+                                71430.0
+                            ],
+                            "data_pct": [
+                                0.5028878607129476,
+                                0.674179560632842,
+                                0.5019013405522947,
+                                0.5061115005812635,
+                                0.7199259322322493,
+                                0.779129070480367
+                            ]
+                        },
+                        {
+                            "name": "PE multimapped",
+                            "color": "rgb(247,163,92)",
+                            "data": [
+                                81536.0,
+                                67061.0,
+                                48098.0,
+                                95094.0,
+                                39990.0,
+                                148442.0
+                            ],
+                            "data_pct": [
+                                1.0469281538877557,
+                                0.9731933209690574,
+                                0.6653377801693432,
+                                1.0234156343435619,
+                                0.5674272092627277,
+                                1.6191443018374159
+                            ]
+                        },
+                        {
+                            "name": "PE one mate multimapped",
+                            "color": "rgb(256,235,117)",
+                            "data": [
+                                1123.0,
+                                1005.5,
+                                542.0,
+                                1223.5,
+                                690.0,
+                                2915.0
+                            ],
+                            "data_pct": [
+                                0.014419401452314923,
+                                0.014591877309231702,
+                                0.007497465109812964,
+                                0.013167487208649839,
+                                0.009790567001532437,
+                                0.0317956214538747
+                            ]
+                        },
+                        {
+                            "name": "PE neither mate aligned",
+                            "color": "rgb(152,25,25)",
+                            "data": [
+                                62288.5,
+                                68238.0,
+                                54084.0,
+                                77037.5,
+                                64981.5,
+                                85308.0
+                            ],
+                            "data_pct": [
+                                0.7997888578473002,
+                                0.9902740167353087,
+                                0.748141887452259,
+                                0.8290889218114932,
+                                0.922037289289971,
+                                0.9305045883317814
+                            ]
+                        }
+                    ],
+                    "samples": [
+                        "SRR24376036_hisat2",
+                        "SRR24376035_hisat2",
+                        "SRR24376034_hisat2",
+                        "SRR24376033_hisat2",
+                        "SRR24376032_hisat2",
+                        "SRR24376031_hisat2"
+                    ],
+                    "cats_clustered": null,
+                    "samples_clustered": null,
+                    "group_labels": null,
+                    "offset_groups": null
+                }
+            ],
+            "pconfig": {
+                "id": "bowtie2_pe_plot",
+                "title": "Bowtie 2: PE Alignment Scores",
+                "subtitle": null,
+                "anchor": null,
+                "table_title": null,
+                "height": null,
+                "width": null,
+                "square": false,
+                "logswitch": false,
+                "logswitch_active": false,
+                "logswitch_label": "Log10",
+                "cpswitch": true,
+                "cpswitch_c_active": true,
+                "cpswitch_counts_label": "Number of Reads",
+                "cpswitch_percent_label": "Percentages",
+                "xLog": null,
+                "yLog": null,
+                "xlog": false,
+                "ylog": false,
+                "data_labels": [],
+                "xTitle": null,
+                "yTitle": null,
+                "xlab": null,
+                "ylab": "# Reads",
+                "xsuffix": null,
+                "ysuffix": null,
+                "tt_suffix": null,
+                "xLabFormat": null,
+                "yLabFormat": null,
+                "xLabelFormat": null,
+                "yLabelFormat": null,
+                "xlab_format": null,
+                "ylab_format": null,
+                "tt_label": null,
+                "xDecimals": null,
+                "yDecimals": null,
+                "decimalPlaces": null,
+                "x_decimals": null,
+                "y_decimals": null,
+                "tt_decimals": null,
+                "xmin": null,
+                "xmax": null,
+                "ymin": null,
+                "ymax": null,
+                "xFloor": null,
+                "xCeiling": null,
+                "yFloor": null,
+                "yCeiling": null,
+                "x_clipmin": null,
+                "x_clipmax": null,
+                "y_clipmin": null,
+                "y_clipmax": null,
+                "save_data_file": true,
+                "showlegend": null,
+                "xMinRange": null,
+                "yMinRange": null,
+                "x_minrange": null,
+                "y_minrange": null,
+                "xPlotBands": null,
+                "yPlotBands": null,
+                "xPlotLines": null,
+                "yPlotLines": null,
+                "x_bands": null,
+                "y_bands": null,
+                "x_lines": null,
+                "y_lines": null,
+                "series_label": "samples",
+                "flat_if_very_large": true,
+                "stacking": "relative",
+                "hide_empty": null,
+                "hide_zero_cats": true,
+                "sort_samples": true,
+                "cluster_samples": false,
+                "cluster_method": "complete",
+                "cluster_switch_clustered_active": true,
+                "use_legend": null,
+                "suffix": null,
+                "lab_format": null,
+                "sample_groups": null
+            },
+            "add_log_tab": false,
+            "add_pct_tab": true,
+            "l_active": false,
+            "p_active": false,
+            "pct_axis_update": {
+                "ticksuffix": "%",
+                "hoverformat": ".1f"
+            },
+            "axis_controlled_by_switches": [
+                "xaxis"
+            ],
+            "square": false,
+            "flat": false,
+            "defer_render": false,
+            "section_anchor": null,
+            "module_anchor": null,
+            "sort_switch_sorted_active": false,
+            "cluster_switch_clustered_active": true
+        },
+        "general_stats_table": {
+            "id": "general_stats_table",
+            "anchor": "general_stats_table",
+            "plot_type": "violin plot",
+            "layout": {
+                "autosize": true,
+                "height": 500,
+                "hoverlabel": {
+                    "namelength": -1
+                },
+                "margin": {
+                    "b": 40,
+                    "l": 60,
+                    "pad": 0,
+                    "r": 15,
+                    "t": 50
+                },
+                "showlegend": false,
+                "template": {
+                    "layout": {
+                        "colorway": [
+                            "#7cb5ec",
+                            "#434348",
+                            "#90ed7d",
+                            "#f7a35c",
+                            "#8085e9",
+                            "#f15c80",
+                            "#e4d354",
+                            "#2b908f",
+                            "#f45b5b",
+                            "#91e8e1"
+                        ],
+                        "font": {
+                            "color": "rgba(60,60,60,1)",
+                            "family": "system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', 'Liberation Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji'"
+                        },
+                        "legend": {
+                            "font": {
+                                "color": "rgba(60,60,60,1)"
+                            }
+                        },
+                        "modebar": {
+                            "activecolor": "rgba(80, 80, 80, 1)",
+                            "bgcolor": "rgba(0, 0, 0, 0)",
+                            "color": "rgba(100, 100, 100, 0.5)"
+                        },
+                        "paper_bgcolor": "rgba(0,0,0,0)",
+                        "plot_bgcolor": "rgba(0,0,0,0)",
+                        "title": {
+                            "font": {
+                                "color": "rgba(60,60,60,1)",
+                                "size": 20
+                            }
+                        },
+                        "xaxis": {
+                            "color": "rgba(100,100,100,1)",
+                            "gridcolor": "rgba(128,128,128,0.15)",
+                            "spikecolor": "rgba(60,60,60,1)",
+                            "spikethickness": -3,
+                            "tickfont": {
+                                "color": "rgba(80,80,80,1)",
+                                "size": 10
+                            },
+                            "zerolinecolor": "rgba(128,128,128,0.2)"
+                        },
+                        "yaxis": {
+                            "color": "rgba(100,100,100,1)",
+                            "gridcolor": "rgba(128,128,128,0.15)",
+                            "spikecolor": "rgba(60,60,60,1)",
+                            "spikethickness": -3,
+                            "tickfont": {
+                                "color": "rgba(80,80,80,1)",
+                                "size": 10
+                            },
+                            "zerolinecolor": "rgba(128,128,128,0.2)"
+                        }
+                    }
+                },
+                "title": {
+                    "text": "General Statistics",
+                    "x": 0.5,
+                    "xanchor": "center"
+                },
+                "xaxis": {
+                    "automargin": false,
+                    "tickfont": {
+                        "size": 9,
+                        "color": "rgba(0,0,0,0.5)"
+                    },
+                    "gridcolor": "rgba(0,0,0,0.1)",
+                    "zerolinecolor": "rgba(0,0,0,0.1)"
+                },
+                "yaxis": {
+                    "automargin": true,
+                    "tickfont": {
+                        "size": 9,
+                        "color": "rgba(0,0,0,0.5)"
+                    },
+                    "gridcolor": "rgba(0,0,0,0.1)",
+                    "zerolinecolor": "rgba(0,0,0,0.1)"
+                },
+                "violingap": 0,
+                "grid": {
+                    "columns": 1,
+                    "roworder": "top to bottom",
+                    "ygap": 0.4
+                }
+            },
+            "datasets": [
+                {
+                    "plot_id": "general_stats_table",
+                    "label": "1",
+                    "uid": "general_stats_table",
+                    "dconfig": {
+                        "ylab": "",
+                        "title": "General Statistics",
+                        "subtitle": "6 samples"
+                    },
+                    "layout": {
+                        "title": {
+                            "text": "General Statistics<br><sup>6 samples</sup>"
+                        },
+                        "xaxis": {
+                            "hoverformat": null,
+                            "ticksuffix": "",
+                            "title": {
+                                "text": null
+                            },
+                            "rangemode": "normal",
+                            "autorangeoptions": {
+                                "clipmin": null,
+                                "clipmax": null,
+                                "minallowed": null,
+                                "maxallowed": null
+                            }
+                        },
+                        "yaxis": {
+                            "hoverformat": null,
+                            "ticksuffix": "",
+                            "title": {
+                                "text": ""
+                            },
+                            "rangemode": "normal",
+                            "autorangeoptions": {
+                                "clipmin": null,
+                                "clipmax": null,
+                                "minallowed": null,
+                                "maxallowed": null
+                            }
+                        }
+                    },
+                    "trace_params": {
+                        "hovertemplate": "<b>%{text}</b>: %{x}<extra></extra>",
+                        "orientation": "h",
+                        "box": {
+                            "visible": true
+                        },
+                        "meanline": {
+                            "visible": true
+                        },
+                        "fillcolor": "#999999",
+                        "line": {
+                            "width": 0
+                        },
+                        "opacity": 1,
+                        "points": false,
+                        "hoveron": "points"
+                    },
+                    "pct_range": {
+                        "xaxis": {
+                            "min": 0,
+                            "max": 100
+                        },
+                        "yaxis": {
+                            "min": 0,
+                            "max": 100
+                        }
+                    },
+                    "n_series": 6,
+                    "metrics": [
+                        "bowtie_2_hisat2-overall_alignment_rate"
+                    ],
+                    "header_by_metric": {
+                        "bowtie_2_hisat2-overall_alignment_rate": {
+                            "title": "% Aligned",
+                            "description": "overall alignment rate",
+                            "suffix": "%",
+                            "dmin": 0.0,
+                            "dmax": 100.0,
+                            "hidden": false,
+                            "xaxis": {
+                                "ticksuffix": "%",
+                                "tickvals": null,
+                                "range": [
+                                    -0.5,
+                                    100.5025
+                                ]
+                            },
+                            "show_only_outliers": false,
+                            "show_points": true,
+                            "namespace": "Bowtie 2 / HiSAT2",
+                            "color": null,
+                            "hoverformat": ".2f"
+                        }
+                    },
+                    "violin_value_by_sample_by_metric": {
+                        "bowtie_2_hisat2-overall_alignment_rate": {
+                            "SRR24376031_hisat2": 99.07,
+                            "SRR24376032_hisat2": 99.08,
+                            "SRR24376033_hisat2": 99.17,
+                            "SRR24376034_hisat2": 99.25,
+                            "SRR24376035_hisat2": 99.01,
+                            "SRR24376036_hisat2": 99.2
+                        }
+                    },
+                    "scatter_value_by_sample_by_metric": {
+                        "bowtie_2_hisat2-overall_alignment_rate": {}
+                    },
+                    "all_samples": [
+                        "SRR24376031_hisat2",
+                        "SRR24376032_hisat2",
+                        "SRR24376033_hisat2",
+                        "SRR24376034_hisat2",
+                        "SRR24376035_hisat2",
+                        "SRR24376036_hisat2"
+                    ],
+                    "scatter_trace_params": {
+                        "mode": "markers",
+                        "marker": {
+                            "size": 4,
+                            "color": "#0b79e6",
+                            "opacity": 1
+                        },
+                        "showlegend": false,
+                        "hovertemplate": "<b>%{text}</b>: %{x}<extra></extra>",
+                        "hoverlabel": {
+                            "bgcolor": "white",
+                            "font": {
+                                "color": "rgba(60,60,60,1)"
+                            }
+                        }
+                    },
+                    "dt": {
+                        "id": "general_stats_table",
+                        "anchor": "general_stats_table_table",
+                        "pconfig": {
+                            "id": "general_stats_table",
+                            "title": "General Statistics",
+                            "subtitle": null,
+                            "anchor": null,
+                            "table_title": null,
+                            "height": null,
+                            "width": null,
+                            "square": false,
+                            "logswitch": false,
+                            "logswitch_active": false,
+                            "logswitch_label": "Log10",
+                            "cpswitch": true,
+                            "cpswitch_c_active": true,
+                            "cpswitch_counts_label": "Counts",
+                            "cpswitch_percent_label": "Percentages",
+                            "xLog": null,
+                            "yLog": null,
+                            "xlog": false,
+                            "ylog": false,
+                            "data_labels": [],
+                            "xTitle": null,
+                            "yTitle": null,
+                            "xlab": null,
+                            "ylab": null,
+                            "xsuffix": null,
+                            "ysuffix": null,
+                            "tt_suffix": null,
+                            "xLabFormat": null,
+                            "yLabFormat": null,
+                            "xLabelFormat": null,
+                            "yLabelFormat": null,
+                            "xlab_format": null,
+                            "ylab_format": null,
+                            "tt_label": null,
+                            "xDecimals": null,
+                            "yDecimals": null,
+                            "decimalPlaces": null,
+                            "x_decimals": null,
+                            "y_decimals": null,
+                            "tt_decimals": null,
+                            "xmin": null,
+                            "xmax": null,
+                            "ymin": null,
+                            "ymax": null,
+                            "xFloor": null,
+                            "xCeiling": null,
+                            "yFloor": null,
+                            "yCeiling": null,
+                            "x_clipmin": null,
+                            "x_clipmax": null,
+                            "y_clipmin": null,
+                            "y_clipmax": null,
+                            "save_data_file": true,
+                            "showlegend": null,
+                            "xMinRange": null,
+                            "yMinRange": null,
+                            "x_minrange": null,
+                            "y_minrange": null,
+                            "xPlotBands": null,
+                            "yPlotBands": null,
+                            "xPlotLines": null,
+                            "yPlotLines": null,
+                            "x_bands": null,
+                            "y_bands": null,
+                            "x_lines": null,
+                            "y_lines": null,
+                            "series_label": "samples",
+                            "flat_if_very_large": false,
+                            "namespace": "",
+                            "save_file": true,
+                            "raw_data_fn": "multiqc_general_stats",
+                            "defaultsort": null,
+                            "sortRows": true,
+                            "sort_rows": true,
+                            "only_defined_headers": true,
+                            "col1_header": "Sample Name",
+                            "no_beeswarm": false,
+                            "no_violin": false,
+                            "scale": "GnBu",
+                            "min": null,
+                            "parse_numeric": true,
+                            "rows_are_samples": true
+                        },
+                        "section_by_id": {
+                            "bowtie2": {
+                                "column_by_key": {
+                                    "overall_alignment_rate": {
+                                        "rid": "bowtie_2_hisat2-overall_alignment_rate",
+                                        "clean_rid": "bowtie_2_hisat2-overall_alignment_rate",
+                                        "title": "% Aligned",
+                                        "description": "overall alignment rate",
+                                        "scale": "YlGn",
+                                        "hidden": false,
+                                        "placement": 1000.0,
+                                        "namespace": "Bowtie 2 / HiSAT2",
+                                        "colour": null,
+                                        "color": null,
+                                        "max": 100.0,
+                                        "dmax": 100.0,
+                                        "min": 0.0,
+                                        "dmin": 0.0,
+                                        "ceiling": null,
+                                        "floor": null,
+                                        "minRange": null,
+                                        "minrange": null,
+                                        "shared_key": null,
+                                        "tt_decimals": null,
+                                        "suffix": "%",
+                                        "cond_formatting_colours": [
+                                            {
+                                                "blue": "#337ab7"
+                                            },
+                                            {
+                                                "lbue": "#5bc0de"
+                                            },
+                                            {
+                                                "pass": "#5cb85c"
+                                            },
+                                            {
+                                                "warn": "#f0ad4e"
+                                            },
+                                            {
+                                                "fail": "#d9534f"
+                                            },
+                                            {
+                                                "male": "#5bc0de"
+                                            },
+                                            {
+                                                "female": "#d9534f"
+                                            }
+                                        ],
+                                        "cond_formatting_rules": {},
+                                        "bgcols": {},
+                                        "bars_zero_centrepoint": false,
+                                        "modify": null,
+                                        "format": null
+                                    }
+                                },
+                                "rows_by_sgroup": {
+                                    "SRR24376031_hisat2": [
+                                        {
+                                            "sample": "SRR24376031_hisat2",
+                                            "data": {
+                                                "overall_alignment_rate": {
+                                                    "raw": 99.07,
+                                                    "mod": 99.07,
+                                                    "fmt": "99.1"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "SRR24376032_hisat2": [
+                                        {
+                                            "sample": "SRR24376032_hisat2",
+                                            "data": {
+                                                "overall_alignment_rate": {
+                                                    "raw": 99.08,
+                                                    "mod": 99.08,
+                                                    "fmt": "99.1"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "SRR24376033_hisat2": [
+                                        {
+                                            "sample": "SRR24376033_hisat2",
+                                            "data": {
+                                                "overall_alignment_rate": {
+                                                    "raw": 99.17,
+                                                    "mod": 99.17,
+                                                    "fmt": "99.2"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "SRR24376034_hisat2": [
+                                        {
+                                            "sample": "SRR24376034_hisat2",
+                                            "data": {
+                                                "overall_alignment_rate": {
+                                                    "raw": 99.25,
+                                                    "mod": 99.25,
+                                                    "fmt": "99.2"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "SRR24376035_hisat2": [
+                                        {
+                                            "sample": "SRR24376035_hisat2",
+                                            "data": {
+                                                "overall_alignment_rate": {
+                                                    "raw": 99.01,
+                                                    "mod": 99.01,
+                                                    "fmt": "99.0"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "SRR24376036_hisat2": [
+                                        {
+                                            "sample": "SRR24376036_hisat2",
+                                            "data": {
+                                                "overall_alignment_rate": {
+                                                    "raw": 99.2,
+                                                    "mod": 99.2,
+                                                    "fmt": "99.2"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        },
+                        "headers_in_order": {
+                            "1000.0": [
+                                [
+                                    0,
+                                    "overall_alignment_rate"
+                                ]
+                            ]
+                        }
+                    },
+                    "show_table_by_default": true,
+                    "is_downsampled": false
+                }
+            ],
+            "pconfig": {
+                "id": "general_stats_table",
+                "title": "General Statistics",
+                "subtitle": null,
+                "anchor": null,
+                "table_title": null,
+                "height": null,
+                "width": null,
+                "square": false,
+                "logswitch": false,
+                "logswitch_active": false,
+                "logswitch_label": "Log10",
+                "cpswitch": true,
+                "cpswitch_c_active": true,
+                "cpswitch_counts_label": "Counts",
+                "cpswitch_percent_label": "Percentages",
+                "xLog": null,
+                "yLog": null,
+                "xlog": false,
+                "ylog": false,
+                "data_labels": [],
+                "xTitle": null,
+                "yTitle": null,
+                "xlab": null,
+                "ylab": null,
+                "xsuffix": null,
+                "ysuffix": null,
+                "tt_suffix": null,
+                "xLabFormat": null,
+                "yLabFormat": null,
+                "xLabelFormat": null,
+                "yLabelFormat": null,
+                "xlab_format": null,
+                "ylab_format": null,
+                "tt_label": null,
+                "xDecimals": null,
+                "yDecimals": null,
+                "decimalPlaces": null,
+                "x_decimals": null,
+                "y_decimals": null,
+                "tt_decimals": null,
+                "xmin": null,
+                "xmax": null,
+                "ymin": null,
+                "ymax": null,
+                "xFloor": null,
+                "xCeiling": null,
+                "yFloor": null,
+                "yCeiling": null,
+                "x_clipmin": null,
+                "x_clipmax": null,
+                "y_clipmin": null,
+                "y_clipmax": null,
+                "save_data_file": true,
+                "showlegend": null,
+                "xMinRange": null,
+                "yMinRange": null,
+                "x_minrange": null,
+                "y_minrange": null,
+                "xPlotBands": null,
+                "yPlotBands": null,
+                "xPlotLines": null,
+                "yPlotLines": null,
+                "x_bands": null,
+                "y_bands": null,
+                "x_lines": null,
+                "y_lines": null,
+                "series_label": "samples",
+                "flat_if_very_large": false,
+                "namespace": "",
+                "save_file": true,
+                "raw_data_fn": "multiqc_general_stats",
+                "defaultsort": null,
+                "sortRows": true,
+                "sort_rows": true,
+                "only_defined_headers": true,
+                "col1_header": "Sample Name",
+                "no_beeswarm": false,
+                "no_violin": false,
+                "scale": "GnBu",
+                "min": null,
+                "parse_numeric": true,
+                "rows_are_samples": true
+            },
+            "add_log_tab": false,
+            "add_pct_tab": false,
+            "l_active": false,
+            "p_active": false,
+            "pct_axis_update": {
+                "ticksuffix": "%",
+                "hoverformat": ".1f"
+            },
+            "axis_controlled_by_switches": [],
+            "square": false,
+            "flat": false,
+            "defer_render": false,
+            "section_anchor": null,
+            "module_anchor": null,
+            "violin_height": 70,
+            "extra_height": 63,
+            "no_violin": false,
+            "show_table": true,
+            "show_table_by_default": true,
+            "n_samples": 6,
+            "table_anchor": "general_stats_table_table"
+        }
+    },
+    "config_analysis_dir": [
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376031_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376032_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376033_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376034_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376035_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376036_hisat2.log"
+    ],
+    "config_git_hash": null,
+    "config_intro_text": null,
+    "config_report_comment": null,
+    "config_report_header_info": null,
+    "config_script_path": "/home/ht2905/miniforge3/envs/ngs/lib/python3.14/site-packages/multiqc",
+    "config_short_version": "1.35",
+    "config_subtitle": null,
+    "config_title": "BT338IU Group 04 — HISAT2 Alignment QC (PRJNA964723)",
+    "config_version": "1.35",
+    "config_output_dir": "/home/ht2905/projects/prac-bioinfo-2026/group-project/multiqc-hisat2",
+    "config_sample_names_rename": [],
+    "config_sample_names_rename_buttons": [],
+    "config_analysis_dir_abs": [
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376031_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376032_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376033_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376034_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376035_hisat2.log",
+        "/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376036_hisat2.log"
+    ],
+    "report_saved_raw_data": {
+        "multiqc_bowtie2": {
+            "SRR24376031_hisat2": {
+                "total_reads": 9167929,
+                "paired_total": 9167929,
+                "paired_aligned_none": 215023,
+                "paired_aligned_one": 8804464,
+                "paired_aligned_multi": 148442,
+                "paired_aligned_discord_one": 55370,
+                "paired_aligned_mate_none": 170616,
+                "paired_aligned_mate_one": 142860,
+                "paired_aligned_mate_multi": 5830,
+                "overall_alignment_rate": 99.07,
+                "paired_aligned_mate_multi_halved": 2915.0,
+                "paired_aligned_mate_none_halved": 85308.0,
+                "paired_aligned_mate_one_halved": 71430.0
+            },
+            "SRR24376032_hisat2": {
+                "total_reads": 7047600,
+                "paired_total": 7047600,
+                "paired_aligned_none": 127807,
+                "paired_aligned_one": 6879803,
+                "paired_aligned_multi": 39990,
+                "paired_aligned_discord_one": 11398,
+                "paired_aligned_mate_none": 129963,
+                "paired_aligned_mate_one": 101475,
+                "paired_aligned_mate_multi": 1380,
+                "overall_alignment_rate": 99.08,
+                "paired_aligned_mate_multi_halved": 690.0,
+                "paired_aligned_mate_none_halved": 64981.5,
+                "paired_aligned_mate_one_halved": 50737.5
+            },
+            "SRR24376033_hisat2": {
+                "total_reads": 9291826,
+                "paired_total": 9291826,
+                "paired_aligned_none": 136380,
+                "paired_aligned_one": 9060352,
+                "paired_aligned_multi": 95094,
+                "paired_aligned_discord_one": 11092,
+                "paired_aligned_mate_none": 154075,
+                "paired_aligned_mate_one": 94054,
+                "paired_aligned_mate_multi": 2447,
+                "overall_alignment_rate": 99.17,
+                "paired_aligned_mate_multi_halved": 1223.5,
+                "paired_aligned_mate_none_halved": 77037.5,
+                "paired_aligned_mate_one_halved": 47027.0
+            },
+            "SRR24376034_hisat2": {
+                "total_reads": 7229110,
+                "paired_total": 7229110,
+                "paired_aligned_none": 101066,
+                "paired_aligned_one": 7079946,
+                "paired_aligned_multi": 48098,
+                "paired_aligned_discord_one": 10157,
+                "paired_aligned_mate_none": 108168,
+                "paired_aligned_mate_one": 72566,
+                "paired_aligned_mate_multi": 1084,
+                "overall_alignment_rate": 99.25,
+                "paired_aligned_mate_multi_halved": 542.0,
+                "paired_aligned_mate_none_halved": 54084.0,
+                "paired_aligned_mate_one_halved": 36283.0
+            },
+            "SRR24376035_hisat2": {
+                "total_reads": 6890820,
+                "paired_total": 6890820,
+                "paired_aligned_none": 123618,
+                "paired_aligned_one": 6700141,
+                "paired_aligned_multi": 67061,
+                "paired_aligned_discord_one": 7918,
+                "paired_aligned_mate_none": 136476,
+                "paired_aligned_mate_one": 92913,
+                "paired_aligned_mate_multi": 2011,
+                "overall_alignment_rate": 99.01,
+                "paired_aligned_mate_multi_halved": 1005.5,
+                "paired_aligned_mate_none_halved": 68238.0,
+                "paired_aligned_mate_one_halved": 46456.5
+            },
+            "SRR24376036_hisat2": {
+                "total_reads": 7788118,
+                "paired_total": 7788118,
+                "paired_aligned_none": 112875,
+                "paired_aligned_one": 7593707,
+                "paired_aligned_multi": 81536,
+                "paired_aligned_discord_one": 10298,
+                "paired_aligned_mate_none": 124577,
+                "paired_aligned_mate_one": 78331,
+                "paired_aligned_mate_multi": 2246,
+                "overall_alignment_rate": 99.2,
+                "paired_aligned_mate_multi_halved": 1123.0,
+                "paired_aligned_mate_none_halved": 62288.5,
+                "paired_aligned_mate_one_halved": 39165.5
+            }
+        },
+        "multiqc_general_stats": {
+            "SRR24376031_hisat2": {
+                "bowtie_2_hisat2-overall_alignment_rate": 99.07
+            },
+            "SRR24376032_hisat2": {
+                "bowtie_2_hisat2-overall_alignment_rate": 99.08
+            },
+            "SRR24376033_hisat2": {
+                "bowtie_2_hisat2-overall_alignment_rate": 99.17
+            },
+            "SRR24376034_hisat2": {
+                "bowtie_2_hisat2-overall_alignment_rate": 99.25
+            },
+            "SRR24376035_hisat2": {
+                "bowtie_2_hisat2-overall_alignment_rate": 99.01
+            },
+            "SRR24376036_hisat2": {
+                "bowtie_2_hisat2-overall_alignment_rate": 99.2
+            }
+        }
+    }
+}

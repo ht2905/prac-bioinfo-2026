@@ -1,0 +1,7 @@
+Sample	bowtie_2_hisat2-overall_alignment_rate
+SRR24376031_hisat2	99.07
+SRR24376032_hisat2	99.08
+SRR24376033_hisat2	99.17
+SRR24376034_hisat2	99.25
+SRR24376035_hisat2	99.01
+SRR24376036_hisat2	99.2

@@ -1,6 +1,6 @@
 # BT338IU Practice in Bioinformatics — Workflow Automation Master Plan
 
-This playbook maps every exercise in [lab-manual.pdf](../references/lab-manual.pdf) and [slides_week-01.pdf](../lecture-01/slides_week-01.pdf) to fast, local, reproducible CLI commands built for your Python (`sbvs` / `uv`) and R (`ngs` / `renv`) stack.
+This playbook maps every exercise in [lab-manual.pdf](../references/lab-manual.pdf) and [slides.pdf](../lectures/lecture-01/slides.pdf) to fast, local, reproducible CLI commands built for your Python (`sbvs` / `uv`) and R (`ngs` / `renv`) stack.
 
 ---
 
@@ -105,5 +105,5 @@ mamba run -n ngs Rscript src/dge_analysis.R \
 After drafting a report in Markdown (applying `/humanize`), render it to HCMIU School of Biotechnology formatting with your existing CLI tool:
 
 ```bash
-format-docx -m render lecture-01/report-01_biological-databases.md -o lecture-01/report-01_biological-databases.docx -p hcmiu-sbt
+format-docx -m render lectures/lecture-01/report-01_biological-databases.md -o lectures/lecture-01/report-01_biological-databases.docx -p hcmiu-sbt
 ```

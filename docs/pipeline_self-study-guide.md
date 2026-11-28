@@ -166,7 +166,7 @@ cat .scratch/phylo-diy/hbb.nwk
 ```
 
 [!NOTE]
-**Question to test yourself:** Why does `slides_week-01.pdf` (p. 20) recommend nucleotide sequences for *closely related* organisms and amino acid sequences for *distantly related* organisms? Think about synonymous codon degeneracy (silent third-base wobble) vs. 20-letter protein alphabet saturation over deep evolutionary divergence.
+**Question to test yourself:** Why does `lectures/lecture-01/slides.pdf` (p. 20) recommend nucleotide sequences for *closely related* organisms and amino acid sequences for *distantly related* organisms? Think about synonymous codon degeneracy (silent third-base wobble) vs. 20-letter protein alphabet saturation over deep evolutionary divergence.
 
 ---
 

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "${SCRIPT_DIR}")"
 
 THREADS=8
-OUT_DIR="qc-group-04"
-REF_DIR="${OUT_DIR}/ref"
-BAM_DIR="${OUT_DIR}/align"
-COUNTS_DIR="${OUT_DIR}/counts"
+REF_DIR="${PROJECT_DIR}/ref"
+BAM_DIR="${PROJECT_DIR}/align"
+COUNTS_DIR="${PROJECT_DIR}/counts"
 GTF_FILE="${REF_DIR}/genomic.gtf"
 OUT_COUNTS="${COUNTS_DIR}/group-04_featurecounts.tsv"
 

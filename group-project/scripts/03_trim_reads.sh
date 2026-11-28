@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
 
-SRR_FILE="group-04_srr-list.txt"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "${SCRIPT_DIR}")"
+
+SRR_FILE="${PROJECT_DIR}/srr-list.txt"
 THREADS=8
-OUT_DIR="qc-group-04"
-FASTQ_DIR="${OUT_DIR}/fastq"
-TRIM_DIR="${OUT_DIR}/trimmed"
-LOG_DIR="${OUT_DIR}/logs"
+FASTQ_DIR="${PROJECT_DIR}/fastq"
+TRIM_DIR="${PROJECT_DIR}/trimmed"
+LOG_DIR="${PROJECT_DIR}/logs"
 
 # Resolve Illumina TruSeq3 paired-end adapters bundled with Trimmomatic in ngs
 NGS_PREFIX=$(mamba run -n ngs printenv CONDA_PREFIX)

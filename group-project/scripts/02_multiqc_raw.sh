@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
 
-OUT_DIR="qc-group-04"
-FASTQC_DIR="${OUT_DIR}/fastqc"
-MULTIQC_DIR="${OUT_DIR}/multiqc"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "${SCRIPT_DIR}")"
+
+FASTQC_DIR="${PROJECT_DIR}/fastqc"
+MULTIQC_DIR="${PROJECT_DIR}/multiqc"
 REPORT_NAME="group-04_multiqc_report"
 REPORT_TITLE="BT338IU Group 04 — Raw Read QC (PRJNA964723)"
 
