@@ -73,7 +73,7 @@ renv/python/
 # ==============================================================================
 .tmp/
 *.aria2
-!homework/**/logs/
+!group-project/logs/
 
 # Raw & trimmed sequencing reads / SRA
 *.fastq

@@ -10,23 +10,29 @@ Designed to replace slow web-queue bottlenecks (UseGalaxy, PDB2PQR server, Alpha
 
 ```text
 prac-bioinfo-2026/
-├── AGENTS.md                                  # Report tone & environment instructions
+├── AGENTS.md                                  # Workspace, scripting & report guidelines
 ├── pyproject.toml                             # uv Python dependencies & tooling
 ├── renv.lock                                  # Locked R / Bioconductor environment
 ├── docs/
+│   ├── pipeline_self-study-guide.md           # Tool-by-tool biological & algorithmic guide
 │   └── workflow-automation_master-plan.md     # Lecture-by-lecture execution playbook
-├── homework/                                  # Weekly homework QC, trimming, and count deliverables
-├── prelab/                                    # Pre-lab preparation notes, figures, and assignments
+├── group-project/                             # Cross-lesson Group 04 RNA-seq project (PRJNA964723)
+│   ├── srr-list.txt                           # SRA run accessions for Group 04
+│   ├── scripts/                               # Sequential fetch, QC, trim & count shell scripts
+│   ├── fastqc/, fastqc-trimmed/               # Pre- and post-trimming FastQC reports
+│   ├── multiqc/, multiqc-trimmed/             # Aggregated MultiQC reports & plots
+│   ├── counts/, logs/                         # featureCounts matrix & Trimmomatic/HISAT2 logs
+│   └── fastq/, trimmed/, ref/, align/         # Heavy sequencing/alignment data (gitignored)
+├── lectures/
+│   └── lecture-01/                            # Slides, exercises, screenshots & lab reports
+├── homework/
+│   └── week-01/                               # Weekly homework guidelines, reports & figures
+├── prelabs/                                   # Pre-lab preparation notes, figures & prompts
 ├── references/
 │   ├── lab-manual.pdf                         # Official 74-page BT338IU lab manual
 │   ├── lab-manual_overview.md                 # Structured summary of tools & workload
 │   └── group-datasets.xlsx                    # Class RNA-seq SRA & reference genome sheets
-├── lecture-01/                                # Database mining, BLAST & phylogeny work
-├── lecture-02/                                # Group RNA-seq pipeline outputs
-├── lecture-03/                                # PyMOL 3D protein visualization outputs
-├── lecture-04/                                # MODELLER homology models & AlphaFold outputs
-├── lecture-05/                                # NCBI GEO Differential Gene Expression case studies
-├── src/                                       # Self-documenting Python & R CLI tools
+├── src/                                       # Reference Python & R CLI automation suite
 └── tests/                                     # CLI contract & offline unit tests
 ```
 

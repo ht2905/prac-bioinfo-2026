@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
+
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "${SCRIPT_DIR}")"
 
 THREADS=8
-OUT_DIR="qc-group-04"
-TRIM_DIR="${OUT_DIR}/trimmed"
-FASTQC_TRIM_DIR="${OUT_DIR}/fastqc-trimmed"
-MULTIQC_TRIM_DIR="${OUT_DIR}/multiqc-trimmed"
+TRIM_DIR="${PROJECT_DIR}/trimmed"
+FASTQC_TRIM_DIR="${PROJECT_DIR}/fastqc-trimmed"
+MULTIQC_TRIM_DIR="${PROJECT_DIR}/multiqc-trimmed"
 REPORT_NAME="group-04_trimmed_multiqc_report"
 REPORT_TITLE="BT338IU Group 04 — Post-Trimmomatic Read QC (PRJNA964723)"
 

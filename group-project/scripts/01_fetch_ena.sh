@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")"
 
-SRR_FILE="group-04_srr-list.txt"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_DIR="$(dirname "${SCRIPT_DIR}")"
+
+SRR_FILE="${PROJECT_DIR}/srr-list.txt"
 THREADS=8
-OUT_DIR="homework/week-01/qc-group-04"
-FASTQ_DIR="${OUT_DIR}/fastq"
-QC_DIR="${OUT_DIR}/fastqc"
+FASTQ_DIR="${PROJECT_DIR}/fastq"
+QC_DIR="${PROJECT_DIR}/fastqc"
 
 mkdir -p "${FASTQ_DIR}" "${QC_DIR}"
 mapfile -t SRR_IDS < "${SRR_FILE}"

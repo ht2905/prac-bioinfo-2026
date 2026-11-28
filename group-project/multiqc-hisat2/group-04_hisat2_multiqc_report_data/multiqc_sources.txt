@@ -1,0 +1,7 @@
+Module	Section	Sample Name	Source
+Bowtie 2 / HiSAT2	all_sections	SRR24376031_hisat2	/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376031_hisat2.log
+Bowtie 2 / HiSAT2	all_sections	SRR24376032_hisat2	/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376032_hisat2.log
+Bowtie 2 / HiSAT2	all_sections	SRR24376033_hisat2	/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376033_hisat2.log
+Bowtie 2 / HiSAT2	all_sections	SRR24376034_hisat2	/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376034_hisat2.log
+Bowtie 2 / HiSAT2	all_sections	SRR24376035_hisat2	/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376035_hisat2.log
+Bowtie 2 / HiSAT2	all_sections	SRR24376036_hisat2	/home/ht2905/projects/prac-bioinfo-2026/group-project/logs/SRR24376036_hisat2.log
