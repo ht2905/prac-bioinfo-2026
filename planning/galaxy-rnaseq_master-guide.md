@@ -3,7 +3,7 @@
 - **Course:** BT338IU – Practice in Bioinformatics (HCMIU – VNUHCM, School of Biotechnology)
 - **Target Platform:** [usegalaxy.eu](https://usegalaxy.eu/)
 - **Reference Dataset (Group 04):** `PRJNA964723` — *Lactobacillus johnsonii* N6.2 (`GCF_000498675.1`), 3 Control (MRS broth) vs. 3 Bile Stress (0.2% bovine bile), paired-end Illumina RNA-seq
-- **Sources Cross-Checked:** [lab-manual.pdf](../references/lab-manual.pdf) (Lectures 1–2, pp. 14–25) & verified local Group 04 pipeline in [group-project/scripts/](../group-project/scripts/)
+- **Sources Cross-Checked:** [lab-manual.pdf](../references/lab-manual.pdf) (Lectures 1–2, pp. 14–25), TA guide [filter-fasta-guide.pdf](../references/filter-fasta-guide.pdf) (DEG FASTA extraction + Blast2GO/Modeller/PyMOL setup), & verified local Group 04 pipeline in [group-project/scripts/](../group-project/scripts/)
 
 ---
 
@@ -29,7 +29,7 @@ Here are the **5 exact pieces** that were missing or compressed:
 | 6 | **Statistical DGE** | **Missed completely** | `DESeq2` in RStudio (p. 24) | **Galaxy `DESeq2`** | **Major missing step**—computes `log2FoldChange` and `padj` needed for Volcano/Heatmap |
 | 7 | **Annotation & Filtering** | Blurred into "Plotting" | Not listed | **`Annotate DESeq2`** (join GTF gene names) + **`Filter`** (`padj < 0.05`, `|log2FC| >= 1`) | **Missing glue steps**—without them, plots show cryptic `T285_RS*` IDs instead of gene names |
 | 8 | **Visualization** | `Plotting → Volcano plot` | Not listed | **Galaxy `Volcano Plot`**, **`Heatmap2`**, **PCA** *(from DESeq2 PDF)* | Matched (Core Exam Pipeline stops here) |
-| 9 | **Functional Enrichment** | Not covered in class | `Blast2GO` / `ShinyGO` (p. 24) | Skipped in class | **Extension A** (complete picture) |
+| 9 | **DEG FASTA & Functional Enrichment** | Not covered in class | `Blast2GO` / `ShinyGO` (p. 24) | **TA Guide (Parts 1–2):** `Filter DESeq2 → Filter GTF (CDS) → Filter GTF by gene_id → bedtools getfasta (-s) → Blast2GO Basic 6.0` | **Extension A** (now active—see audit & fixes in §7!) |
 | 10 | **Variant Calling** | Not covered in class | `SAMtools`/`BCFtools → IGV` (p. 25) | Skipped in class | **Extension B** (complete picture) |
 
 ### End-to-End Pipeline Architecture
@@ -50,7 +50,7 @@ flowchart TD
   DE["Stage 6: Galaxy DESeq2 (Bile vs. Control)"]
   AN["Stage 7: Annotate + Filter DEGs (padj < 0.05, |log2FC| >= 1)"]
   PL["Stage 8: Volcano Plot + Heatmap2 + PCA"]
-  EXA["Extension A: Functional Enrichment (GO/KEGG via ShinyGO / Blast2GO)"]
+  EXA["Extension A: DEG CDS FASTA (Filter GTF + bedtools getfasta -s) -> Blast2GO Basic 6.0"]
   EXB["Extension B: Variant Calling (BCFtools mpileup/call -> VCF -> IGV)"]
 
   S0 --> COL
@@ -59,7 +59,7 @@ flowchart TD
   TR --> HI --> M3
   HI --> FC --> M4
   FC --> DE --> AN --> PL
-  AN -.-> EXA
+  DE -.-> EXA
   HI -.-> EXB
 ```
 
@@ -190,17 +190,34 @@ Use this table to understand (and explain on the exam) **why** every parameter e
 
 ### Stage 7 — Annotation & Filtering (`Annotate DESeq2/DEXSeq output tables` + `Filter`)
 - **What it does:**
-  1. `Annotate DESeq2/DEXSeq output tables` joins your `DESeq2` result table with `genomic.gtf` (matching `gene_id`) so human-readable gene symbols (`addA`, `ppc`, `mvk`, `recU`, `rpoD`) appear alongside `T285_RS*` locus tags.
-  2. `Filter data on any column using simple expressions` extracts the significant DEG list using `c7 < 0.05 and abs(c3) >= 1` (check your exact column numbers by clicking the eye icon `👁` on the DESeq2 table—by default in Galaxy DESeq2: Col 1 = GeneID, Col 2 = baseMean, Col 3 = log2FC, Col 6 = pvalue, Col 7 = padj).
+  1. `Annotate DESeq2/DEXSeq output tables` joins your `DESeq2` result table with `genomic.gtf` (matching `gene_id`) to append genomic coordinates, strand, biotype (`protein_coding`/`pseudogene`), and gene symbols (`addA`, `ppc`, `mvk`, `carB`) alongside `T285_RS*` locus tags.
+     - **RefSeq bacterial GTF quirk:** Galaxy's `Annotate DESeq2` defaults to looking for `gene_name` (used in human/mouse GENCODE/Ensembl GTFs), which makes Column 13 `NA` for every row on bacterial RefSeq GTFs. Change the name/additional tag from `gene_name` to **`gene`** to pull symbols like `addA`, `ppc`, `mvk`, `carB`.
+     - Even with `gene`, only **25.5% (455 / 1,784)** of *L. johnsonii* N6.2 genes have a short symbol in `genomic.gtf` (the remaining ~75%—including top DEGs like `T285_RS00300`, `T285_RS04560`, `T285_RS02655`—still show `NA`), which is why **`Volcano Plot` should still use `Labels = Column: 1` (`T285_RS*`)**.
+  2. `Filter data on any column using simple expressions` extracts the significant DEG list using `c7 < 0.05 and abs(c3) >= 1` (or `c7 < 0.05 and (c3 > 2 or c3 < -2)` for the TA's 4-fold cutoff; check exact column numbers with `👁`—by default: Col 1 = GeneID, Col 2 = baseMean, Col 3 = log2FC, Col 6 = pvalue, Col 7 = padj).
 
 ### Stage 8 — Visualization (`Volcano Plot`, `Heatmap2`, `PCA`)
 - **PCA Plot:** Already generated inside the **`DESeq2` plots PDF**—check that the 3 Control samples cluster tightly on one side of PC1 and the 3 Bile samples on the other.
-- **`Volcano Plot` (Galaxy tool):**
-  - Input: Annotated `DESeq2` result table.
-  - Specify `FDR (adjusted P value)` column (`padj`), `P value` column, `Log Fold Change` column (`log2FC`), and `Labels` column (gene symbol/ID).
-  - Significance threshold: `0.05`; LogFC threshold: `1.0`.
-  - Labels: `Significant` (top 10–15 genes so labels don't overlap).
-  - **Plain-English reading:** X-axis = how big the change is ($\log_2\text{FC}$); Y-axis = how statistically confident you are ($-\log_{10}(\text{padj})$). Genes in the upper-right are strongly upregulated in bile; upper-left are strongly downregulated.
+- **`Volcano Plot` (Galaxy tool — exact parameters):**
+  - You can feed **either** the **raw Galaxy `DESeq2` result file** (fastest—no extra annotation step needed) **or** the **Annotated `DESeq2` table** from Stage 7. Use the exact settings below:
+
+  | Galaxy `Volcano Plot` Parameter | Raw `DESeq2` Result File *(recommended quick path)* | Annotated `DESeq2` Table *(Stage 7 output)* |
+  | :--- | :--- | :--- |
+  | **Specify an input file** | `DESeq2 result file` (7 cols, no header) | `Annotate DESeq2` output (13 cols, no header) |
+  | **File has header?** | **`No`** | **`No`** *(row 1 starts directly with `T285_RS*`)* |
+  | **FDR (adjusted P value)** | **`Column: 7`** (`padj`) | **`Column: 7`** (`padj`) |
+  | **P value (raw)** | **`Column: 6`** (`pvalue`) | **`Column: 6`** (`pvalue`) |
+  | **Log Fold Change** | **`Column: 3`** (`log2FC`) | **`Column: 3`** (`log2FC`) |
+  | **Labels** | **`Column: 1`** (`gene_id`, `T285_RS*`) | **`Column: 1`** (`gene_id`, `T285_RS*` — **do NOT use `Column: 13`**, which is `NA` because RefSeq bacterial GTFs use `gene` instead of `gene_name`) |
+  | **Significance threshold** | **`0.05`** | **`0.05`** |
+  | **LogFC threshold to colour** | **`2.0`** *(matches TA's `\|log2FC\| > 2` 4-fold cutoff)* or **`1.0`** *(standard 2-fold)* | **`2.0`** or **`1.0`** |
+  | **Points to label** | **`Significant`** → **Only label top most significant:** **`10`** *(or `15`)* | **`Significant`** → **Top:** **`10`** *(or `15`)* |
+
+  - **Plot Options (optional, makes the figure report-ready):**
+    - **Plot title:** `Bile vs. Control (L. johnsonii N6.2)`
+    - **Label for x axis:** `log2(Fold Change)` · **Label for y axis:** `-log10(P-value)`
+    - **Label for Up / Down / NotSig:** `Upregulated in Bile` / `Downregulated in Bile` / `Not Significant`
+    - **Label boxes:** `Yes` *(prevents overlapping text)*
+  - **Plain-English reading:** X-axis = how big the change is ($\log_2\text{FC}$); Y-axis = how statistically confident you are ($-\log_{10}(\text{p-value})$). Genes in the upper-right are strongly upregulated in bile; upper-left are strongly downregulated.
 - **`Heatmap2` (Galaxy tool):**
   - Join your filtered Top-30 DEG IDs with the `DESeq2` **normalized counts table** (using `Join two Datasets`), then run `Heatmap2` with **Data transformation = `Log2(value+1)`** and **Enable data clustering = `Yes`**, **Scale data by row (Z-score)** so each gene's relative pattern across the 6 samples pops out cleanly.
 
@@ -278,16 +295,21 @@ Give your teammates this exact step-by-step checklist. It teaches them **what to
 | **5a** | `featureCounts` | `HISAT2` sorted BAM collection | Strand: **`Stranded (Reverse)`**; Annotation: `In your history` → `genomic.gtf`; **GFF feature type: `gene`** *(for bacteria; `exon` for eukaryotes!)*; **GFF gene ID: `gene_id`**; Paired-end: `Count fragments` + `Both reads aligned` + `Exclude chimeric` = `Yes` | Count tables green |
 | **5b** | `MultiQC` | `featureCounts` **Summary** collection | Tool used: `featureCounts` | Open HTML (`👁`): **Assigned > 80%** (~6.3–8.6M pairs) |
 | **6** | `DESeq2` | Individual count files (or split collections) | Factor: `condition`; **Level 1 (`bile`)** = `031, 032, 034`; **Level 2 (`control`)** = `033, 035, 036`; Header = `Yes`; **Output plots = `Yes`**; **Output normalized counts = `Yes`** | Open PDF (`👁`): check **PCA** separates Bile vs Control |
-| **7** | `Annotate DESeq2/DEXSeq output tables` + `Filter` | `DESeq2` results table + `genomic.gtf` | Match `gene_id`; then `Filter` with `c7 < 0.05 and abs(c3) >= 1` *(verify column numbers with `👁` first!)* | Expect ~`444` significant DEGs |
-| **8** | `Volcano Plot` & `Heatmap2` | Annotated `DESeq2` table (Volcano) / Top-30 normalized counts (Heatmap2) | Volcano: `FDR < 0.05`, `|log2FC| >= 1.0`, label top 10–15; Heatmap2: `Log2(value+1)`, cluster rows/cols, scale by row | Inspect plots visually (`👁`): red/blue symmetry & readable labels |
+| **7** | `Annotate DESeq2/DEXSeq output tables` + `Filter` | `DESeq2` results table + `genomic.gtf` | Match `gene_id`; change symbol tag from `gene_name` → **`gene`** *(only 25.5% of bacterial genes have symbols; rest stay `NA`)*; `Filter` with `c7 < 0.05 and abs(c3) >= 1` | Expect ~`444` significant DEGs (13 cols, no header) |
+| **8** | `Volcano Plot` & `Heatmap2` | Raw or Annotated `DESeq2` table (Volcano) / Top-30 normalized counts (Heatmap2) | Volcano: Header = **`No`**, **FDR = `c7`**, **P-val = `c6`**, **LogFC = `c3`**, **Labels = `c1`** (`T285_RS*`, since `c13` is `NA`), `FDR < 0.05`, `\|log2FC\| >= 2.0` *(or `1.0`)*, label top `10–15`; Heatmap2: `Log2(value+1)`, cluster rows/cols, scale by row | Inspect plots visually (`👁`): red/blue symmetry & readable labels |
+| **9a** | `Filter data on any column using simple expressions` | **Raw (unannotated) `DESeq2` result file** | Condition: `c7 < 0.05 and (c3 >= 1 or c3 <= -1)` *(full 444 DEGs)* **or** `c7 < 0.05 and (c3 > 2 or c3 < -2)` *(TA's stricter 111-DEG subset for faster Blast2GO)*; Header lines to skip: **`0`** | Expect `444` rows (`|log2FC| >= 1`) or `111` rows (`|log2FC| > 2`) |
+| **9b** | `Filter data on any column using simple expressions` | `genomic.gtf` | Condition: **`c3 == "CDS"`** *(use `CDS`—NOT `exon`—for Blast2GO coding sequences even though `featureCounts` used `gene`)*; Header lines to skip: **`0`** | Expect `1,720` CDS rows; confirm datatype is still `gtf` |
+| **9c** | `Filter GTF data by attribute values_list` | Filter: **Step 9b output**; Attribute values: **Step 9a output** | Using attribute name: **`gene_id`** *(reads Col 1 `T285_RS*` from Step 9a)* | Expect `432` CDS rows (`|log2FC| >= 1`) or `108` (`|log2FC| > 2`) |
+| **9d** | `bedtools getfasta` | BED/GFF: **Step 9c output**; FASTA: uncompressed `genomic.fna` (History) | **Force strandedness (`-s`) = `Yes`** *(CRITICAL fix missing from TA PDF!)*; `-name` = `No` *(keep Step 9c GTF to map coordinates back to `gene_id`)* | Open FASTA (`👁`): check `-` strand genes are reverse-complemented (`(-)` in header, start with `ATG`/`GTG`/`TTG`), then download for Blast2GO |
 
-### Top 5 Exam-Day Galaxy Traps & Instant Fixes
+### Top 6 Exam-Day Galaxy Traps & Instant Fixes
 
 1. **"My tool won't let me select my collection!"** → Click the **Folder icon (`📁` — Dataset collection)** next to the input dropdown. By default Galaxy only shows single datasets (`📄`).
 2. **"My `featureCounts` Assigned rate is <5%!"** → You left either **feature type = `exon`** (on a bacterial GTF) or **strandedness = `Forward`** instead of `Reverse`. Click the re-run icon (`↻`) on `featureCounts` and fix both.
 3. **"My Volcano plot has upregulated and downregulated genes backwards!"** → In Galaxy `DESeq2`, **Factor Level 1 is the numerator** and **Factor Level 2 is the denominator**. Put Treatment (`bile`) as Level 1 and Control (`control`) as Level 2.
-4. **"My `genomic.gtf` isn't showing up in the GTF dropdown!"** → Galaxy auto-detected it as `tabular` or `gff`. Click the pencil icon (`✎`) on `genomic.gtf` → **Datatypes** tab → change to **`gtf`** → `Change datatype`.
+4. **"My `genomic.gtf` (or Step 9b filtered GTF) isn't showing up in the GTF dropdown!"** → Galaxy auto-detected it as `tabular` or `gff`. Click the pencil icon (`✎`) on the dataset → **Datatypes** tab → change to **`gtf`** → `Change datatype`.
 5. **"A job turned red (failed)!"** → Never blindly re-run. Click the **bug icon (`🐞`)** on the red dataset → read the last 5 lines of `stderr` (90% of the time it's a wrong datatype, mismatched paired-end reads, or missing GTF attribute).
+6. **"Half my extracted DEG FASTA sequences don't start with `ATG` (they end in `CAT`)!"** → You forgot to enable **`Force strandedness (-s)` = `Yes`** in `bedtools getfasta` (omitted in the TA's screenshot). Without `-s`, all 178 minus-strand CDS DEGs (~41%) are extracted as antisense DNA!
 
 ---
 
@@ -295,14 +317,35 @@ Give your teammates this exact step-by-step checklist. It teaches them **what to
 
 Even though your class stopped at Volcano/Heatmap, a complete RNA-seq study answers two deeper questions: **"What biological pathways are these 444 DEGs turning on/off?"** (Extension A) and **"Are there expressed mutations/SNPs in this strain?"** (Extension B).
 
-### Extension A: Functional Enrichment (GO & KEGG Pathway Analysis)
+### Extension A: Functional Enrichment (DEG FASTA Extraction → Blast2GO Basic 6.0 / GO & KEGG)
 
 - **Plain-English Goal:** Reading a list of 444 individual genes is overwhelming. Functional enrichment tests whether specific biological processes (e.g., *DNA repair*, *mevalonate biosynthesis*, *bile salt transport*) appear in your Up/Down gene lists far more often than expected by random chance (using Fisher's exact test / hypergeometric test with FDR correction).
-- **The Bacterial ID-Mapping Catch:** Web tools like **ShinyGO 0.85** (mentioned in Lecture 1) work effortlessly for human, mouse, and *E. coli* K-12, but often **do not recognize custom RefSeq locus tags** like `T285_RS04580` for *L. johnsonii* N6.2.
-- **How to Do It Properly for *L. johnsonii* N6.2:**
-  1. **Fastest Web Path (`ShinyGO` / `DAVID` / `KEGG`):** Map `T285_RS*` locus tags to **UniProt accessions** or **KEGG organism code** (or extract protein sequences from `GCF_000498675.1` and annotate with **eggNOG-mapper** / **BlastKOALA** to get GO terms and KEGG K-numbers).
-  2. **Manual's Tool (`Blast2GO` / OmicsBox, p. 24):** Upload the FASTA protein sequences of your 444 DEGs → Blast2GO runs cloud BLAST + InterProScan + GO Mapping → outputs Biological Process, Molecular Function, and Cellular Component enrichment charts.
-  3. **Inside Galaxy (`goseq`):** Requires two tables: (1) a 2-column DEG status table (`gene_id`, `True/False`), (2) gene lengths (from `featureCounts` column 6), and (3) a gene-to-GO mapping table (from eggNOG-mapper or Blast2GO). `goseq` corrects for **gene-length bias** (longer genes accumulate more reads and have more statistical power to appear significant).
+- **The Bacterial ID-Mapping Catch:** Web tools like **ShinyGO 0.85** (mentioned in Lecture 1) work effortlessly for human, mouse, and *E. coli* K-12, but often **do not recognize custom RefSeq locus tags** like `T285_RS04580` for *L. johnsonii* N6.2. That is why the TA posted [filter-fasta-guide.pdf](../references/filter-fasta-guide.pdf): extracting the raw DEG nucleotide sequences as a `.fasta` file lets **Blast2GO Basic 6.0** annotate them directly via `blastx` + GO mapping regardless of organism ID format.
+
+#### TA Guide Audit (`filter-fasta-guide.pdf`) — Validated Against Group 04 (`L. johnsonii` N6.2)
+
+The TA's 4-step Galaxy chain (`Filter DESeq2` → `Filter GTF` → `Filter GTF by attribute values_list` → `bedtools getfasta`, demonstrated on *E. coli* K-12 `GCF_000005845.2`) is **structurally valid for Group 04**, because both our `genomic.gtf` and Galaxy `DESeq2` Col 1 share `gene_id` (`T285_RS*`). However, auditing her screenshots against our actual Group 04 files (`group-project/ref/genomic.gtf` and `group-project/dge/group-04_deseq2_significant.tsv`) revealed **1 critical bug and 4 important caveats** you must fix:
+
+| Issue (Severity) | What the TA Guide Shows | Impact on Group 04 (*L. johnsonii* N6.2) | Required Fix |
+| :--- | :--- | :--- | :--- |
+| **1. Missing `-s` Strandedness in `bedtools getfasta`** *(High)* | Step 4 leaves `Force strandedness (-s)` OFF (visible on p. 4: seq 3 ends in `...CAT`, reverse-complement of `ATG`). | **178 / 432 CDS DEGs (41.2%)** (or 190 / 444 `gene` DEGs, 42.8%) are on the `-` strand and are extracted as **antisense DNA**. `blastx` can still hit frames `-1/-2/-3`, but `+1` ORF translation (e.g., for **MODELLER** in Part 3) will produce gibberish. | Set **`Force strandedness (-s)` = `Yes`** in `bedtools getfasta` (reverse-complements `-` strand genes into true `5' → 3'` coding orientation). |
+| **2. `c3 == "CDS"` vs. `gene` vs. `exon`** *(Medium)* | Step 2 says *"CDS, exon, gene, depend on your feature-count setting"*. | Our `featureCounts` used `-t gene` (444 DEGs), **but** for Blast2GO you should **still use `c3 == "CDS"`**: it keeps all **432 coding DEGs** (418 `protein_coding` + 14 `pseudogene`, all single-CDS with 0 frameshift splits, excluding the 3-bp stop codon) and cleanly drops **12 non-coding RNAs** (11 `tRNA` + 1 `tmRNA`) that have no protein hits. Never use `c3 == "exon"` on bacterial RefSeq GTF (returns **0 protein-coding genes**!). | Use **`c3 == "CDS"`** for Blast2GO / protein analysis (or `c3 == "gene"` only if you intentionally want the 12 tRNA/tmRNA sequences included). |
+| **3. Raw vs. Annotated DESeq2 Input + Threshold** *(Medium)* | Step 1 uses `c7<0.05 and (c3>2 or c3<-2)`, skip `0` headers, on raw Galaxy `DESeq2`. Step 3 text has a typo (*"And attribute name: Output DESeq filter"*), though the screenshot correctly sets `Using attribute name: gene_id`. | Running `c7`/`c3` with `0` skipped headers **only works on raw Galaxy `DESeq2` output** (0 headers, Col 1 = `gene_id`, Col 3 = `log2FC`, Col 7 = `padj`). Feeding an annotated table shifts columns and fails. Also, `|log2FC| > 2` yields **111 DEGs (108 CDS)** vs. our standard `|log2FC| >= 1` (**444 DEGs, 432 CDS**). | Feed the **raw Galaxy `DESeq2` output** into Step 1. Use `|log2FC| >= 1` (432 CDS) for complete enrichment, or the TA's `|log2FC| > 2` (108 CDS) if Blast2GO Basic cloud `blastx` is too slow for 432 sequences. |
+| **4. Coordinate-Only FASTA Headers** *(Low–Medium)* | Step 4 outputs `>NC_000913.3:348681-349569` (no `gene_id`). Even with `-name = Yes`, `bedtools getfasta` on a GTF only prints Col 3 (`>CDS::NC_022909.1:...`). | Inside Blast2GO, you cannot immediately see which `T285_RS*` / `addA` / `mvk` gene each sequence is. | Keep **Step 9c's filtered GTF** as a coordinate-to-`gene_id` lookup table—or in Galaxy use **`gffread`** (on Step 9c GTF + `genomic.fna`) to get both automatic `-` strand reverse-complementation *and* informative IDs in the FASTA headers. |
+| **5. Uncompressed FASTA & GTF Datatype** *(Low)* | Step 4 uses uncompressed FASTA (`fasta`), and `Filter1` on GTF skips the 5 `#` comment header lines automatically. | `bedtools getfasta` fails on `.fna.gz`; Step 9c won't see Step 9b's output if Galaxy resets its datatype to `tabular`. | Ensure `genomic.fna` is uncompressed (`fasta`) and Step 9b's output datatype is `gtf` (fix via `✎` if needed). |
+
+- **Other Enrichment Options for *L. johnsonii* N6.2:**
+  1. **TA's Tool (`Blast2GO Basic 6.0`, Part 2 of PDF):** Upload the Step 9d DEG CDS FASTA → run `blastx` + InterProScan + GO Mapping + Annotation → generate Biological Process, Molecular Function, and Cellular Component charts. *(Bonus: our RefSeq `genomic.gtf` CDS rows already embed `Ontology_term "GO:..."` and `protein_id "WP_..."` attributes, which you can use to cross-check Blast2GO's output!)*
+  2. **Fastest Web Path (`eggNOG-mapper` / `BlastKOALA`):** Upload the same DEG CDS FASTA (or translated protein FASTA from `GCF_000498675.1`) to get GO terms and KEGG K-numbers without Blast2GO's rate limits.
+  3. **Inside Galaxy (`goseq`):** Requires (1) a 2-column DEG status table (`gene_id`, `True/False`), (2) gene lengths (from `featureCounts` column 6), and (3) a gene-to-GO mapping table. `goseq` corrects for **gene-length bias** (longer genes accumulate more reads and have more statistical power to appear significant).
+
+#### Upcoming Course Software Setup (Parts 2–4 of `filter-fasta-guide.pdf`)
+
+The second half of the TA's PDF prepares the class for Functional Annotation (Lecture 2 finish) and the upcoming **Structural Bioinformatics** lectures:
+
+- **Part 2 — Blast2GO Basic 6.0:** Download from [biobam.com/blast2go-previous-versions/](https://www.biobam.com/blast2go-previous-versions/) and register a free Basic account at [biobam.com/blast2go-basic/](https://www.biobam.com/blast2go-basic/).
+- **Part 3 — MODELLER (Homology Modeling):** Download from [salilab.org/modeller/download_installation.html](https://salilab.org/modeller/download_installation.html) and register with your **HCMIU student email** at [salilab.org/modeller/registration.html](https://salilab.org/modeller/registration.html) to receive the academic license key. *(Local note: `mod10.7` is already installed in your `mamba` `sbvs` environment; teammates on Windows/macOS should follow Part 3.)*
+- **Part 4 — PyMOL 3.1 (Molecular Visualization):** Download from [pymol.org](https://pymol.org/) (bundles Python 3.10). *(Local note: `pymol-open-source` is already installed in your `mamba` `sbvs` environment.)*
 
 ### Extension B: Transcriptome Variant Calling (`SAMtools` / `BCFtools` → `VCF` → `IGV`)
 
