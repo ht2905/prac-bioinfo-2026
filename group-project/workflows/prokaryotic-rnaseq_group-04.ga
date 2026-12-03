@@ -1,0 +1,1318 @@
+{
+  "a_galaxy_workflow": "true",
+  "annotation": "BT338IU Prokaryotic Paired-End RNA-Seq Pipeline (Group 04: Lactobacillus johnsonii N6.2, PRJNA964723). Runs FastQC -> MultiQC #1 -> Trimmomatic -> FastQC -> MultiQC #2 -> HISAT2 (--no-spliced-alignment, RF) -> MultiQC #3 -> featureCounts (-t gene -g gene_id -s 2) -> MultiQC #4 -> DESeq2 (Bile vs. Control) -> Annotate + Filter -> Volcano Plot + Heatmap2.",
+  "comments": [],
+  "format-version": "0.1",
+  "license": "MIT",
+  "name": "BT338IU_Prokaryotic_RNAseq_Group04",
+  "report": {
+    "markdown": "# BT338IU Prokaryotic RNA-Seq Report\n\nWorkflow invocation report.\n"
+  },
+  "steps": {
+    "0": {
+      "id": 0,
+      "type": "data_collection_input",
+      "tool_id": null,
+      "tool_version": null,
+      "name": "Input dataset collection",
+      "label": "Control Paired Reads",
+      "annotation": "Paired-end FASTQ collection (list:paired) for Control replicates (e.g., SRR24376033, SRR24376035, SRR24376036).",
+      "content_id": null,
+      "errors": null,
+      "inputs": [
+        {
+          "description": "Paired-end FASTQ collection (list:paired) for Control replicates (e.g., SRR24376033, SRR24376035, SRR24376036).",
+          "name": "Control Paired Reads"
+        }
+      ],
+      "input_connections": {},
+      "outputs": [],
+      "position": {
+        "left": 0,
+        "top": 120
+      },
+      "tool_state": "{\"optional\": false, \"tag\": null, \"collection_type\": \"list:paired\"}",
+      "uuid": "b2e2f342-fe93-475b-afd6-6d21a271f4c7",
+      "workflow_outputs": []
+    },
+    "1": {
+      "id": 1,
+      "type": "data_collection_input",
+      "tool_id": null,
+      "tool_version": null,
+      "name": "Input dataset collection",
+      "label": "Treatment (Bile) Paired Reads",
+      "annotation": "Paired-end FASTQ collection (list:paired) for Treatment replicates (e.g., SRR24376031, SRR24376032, SRR24376034).",
+      "content_id": null,
+      "errors": null,
+      "inputs": [
+        {
+          "description": "Paired-end FASTQ collection (list:paired) for Treatment replicates (e.g., SRR24376031, SRR24376032, SRR24376034).",
+          "name": "Treatment (Bile) Paired Reads"
+        }
+      ],
+      "input_connections": {},
+      "outputs": [],
+      "position": {
+        "left": 0,
+        "top": 480
+      },
+      "tool_state": "{\"optional\": false, \"tag\": null, \"collection_type\": \"list:paired\"}",
+      "uuid": "15066efe-6d37-4f2f-85bd-260a6031a6a3",
+      "workflow_outputs": []
+    },
+    "2": {
+      "id": 2,
+      "type": "data_input",
+      "tool_id": null,
+      "tool_version": null,
+      "name": "Input dataset",
+      "label": "Reference Genome FASTA (genomic.fna)",
+      "annotation": "Prokaryotic reference genome FASTA (e.g., Lactobacillus johnsonii N6.2 GCF_000498675.1 genomic.fna).",
+      "content_id": null,
+      "errors": null,
+      "inputs": [
+        {
+          "description": "Prokaryotic reference genome FASTA (e.g., Lactobacillus johnsonii N6.2 GCF_000498675.1 genomic.fna).",
+          "name": "Reference Genome FASTA (genomic.fna)"
+        }
+      ],
+      "input_connections": {},
+      "outputs": [],
+      "position": {
+        "left": 0,
+        "top": 820
+      },
+      "tool_state": "{\"optional\": false, \"tag\": null, \"format\": [\"fasta\"]}",
+      "uuid": "7cbd70df-b5c4-49c7-b7ff-e9dcfe668b00",
+      "workflow_outputs": []
+    },
+    "3": {
+      "id": 3,
+      "type": "data_input",
+      "tool_id": null,
+      "tool_version": null,
+      "name": "Input dataset",
+      "label": "Reference Annotation GTF (genomic.gtf)",
+      "annotation": "Prokaryotic RefSeq GTF annotation (genomic.gtf; ensure datatype is set to gtf in Galaxy).",
+      "content_id": null,
+      "errors": null,
+      "inputs": [
+        {
+          "description": "Prokaryotic RefSeq GTF annotation (genomic.gtf; ensure datatype is set to gtf in Galaxy).",
+          "name": "Reference Annotation GTF (genomic.gtf)"
+        }
+      ],
+      "input_connections": {},
+      "outputs": [],
+      "position": {
+        "left": 0,
+        "top": 980
+      },
+      "tool_state": "{\"optional\": false, \"tag\": null, \"format\": [\"gtf\"]}",
+      "uuid": "0b173686-a1e5-407d-9c95-00d4afb07df5",
+      "workflow_outputs": []
+    },
+    "4": {
+      "id": 4,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "tool_version": "0.74+galaxy1",
+      "name": "FastQC",
+      "label": "FastQC (Raw - Control)",
+      "annotation": "Stage 1a: Raw read QC on Control paired collection.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "errors": null,
+      "input_connections": {
+        "input_file": {
+          "id": 0,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "html_file",
+          "type": "html"
+        },
+        {
+          "name": "text_file",
+          "type": "txt"
+        }
+      ],
+      "position": {
+        "left": 320,
+        "top": 0
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"adapters\": null, \"contaminants\": null, \"input_file\": {\"__class__\": \"ConnectedValue\"}, \"kmers\": \"7\", \"limits\": null, \"min_length\": null, \"nogroup\": false, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "b15203ce-d7ab-423c-acf3-da4f13628527",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "fastqc",
+        "owner": "devteam",
+        "changeset_revision": "2c64fded1286",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "5": {
+      "id": 5,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "tool_version": "0.74+galaxy1",
+      "name": "FastQC",
+      "label": "FastQC (Raw - Treatment)",
+      "annotation": "Stage 1a: Raw read QC on Treatment paired collection.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "errors": null,
+      "input_connections": {
+        "input_file": {
+          "id": 1,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "html_file",
+          "type": "html"
+        },
+        {
+          "name": "text_file",
+          "type": "txt"
+        }
+      ],
+      "position": {
+        "left": 320,
+        "top": 620
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"adapters\": null, \"contaminants\": null, \"input_file\": {\"__class__\": \"ConnectedValue\"}, \"kmers\": \"7\", \"limits\": null, \"min_length\": null, \"nogroup\": false, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "9540e018-7696-40fe-a378-146a6c1421ff",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "fastqc",
+        "owner": "devteam",
+        "changeset_revision": "2c64fded1286",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "6": {
+      "id": 6,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/pjbriggs/trimmomatic/trimmomatic/0.41+galaxy0",
+      "tool_version": "0.41+galaxy0",
+      "name": "Trimmomatic",
+      "label": "Trimmomatic (Control)",
+      "annotation": "Stage 2: Adapter clipping (TruSeq3-PE-2, 2:30:10:2:true) + LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/pjbriggs/trimmomatic/trimmomatic/0.41+galaxy0",
+      "errors": null,
+      "input_connections": {
+        "readtype|fastq_pair": {
+          "id": 0,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "fastq_out_paired",
+          "type": "input"
+        },
+        {
+          "name": "fastq_out_unpaired",
+          "type": "input"
+        },
+        {
+          "name": "fastq_out_r1_paired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out_r2_paired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out_r1_unpaired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out_r2_unpaired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out",
+          "type": "data"
+        },
+        {
+          "name": "log_file",
+          "type": "txt"
+        },
+        {
+          "name": "err_file",
+          "type": "txt"
+        },
+        {
+          "name": "summary_file",
+          "type": "txt"
+        }
+      ],
+      "position": {
+        "left": 320,
+        "top": 220
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"illuminaclip\": {\"do_illuminaclip\": \"yes\", \"__current_case__\": 0, \"adapter_type\": {\"standard_or_custom\": \"standard\", \"__current_case__\": 0, \"adapter_fasta\": \"TruSeq3-PE-2.fa\"}, \"seed_mismatches\": \"2\", \"palindrome_clip_threshold\": \"30\", \"simple_clip_threshold\": \"10\", \"min_adapter_len\": \"2\", \"keep_both_reads\": true}, \"operations\": [{\"__index__\": 0, \"operation\": {\"name\": \"LEADING\", \"__current_case__\": 2, \"leading\": \"3\"}}, {\"__index__\": 1, \"operation\": {\"name\": \"TRAILING\", \"__current_case__\": 3, \"trailing\": \"3\"}}, {\"__index__\": 2, \"operation\": {\"name\": \"SLIDINGWINDOW\", \"__current_case__\": 0, \"window_size\": \"4\", \"required_quality\": \"15\"}}, {\"__index__\": 3, \"operation\": {\"name\": \"MINLEN\", \"__current_case__\": 1, \"minlen\": \"36\"}}], \"output_err\": false, \"output_logs\": false, \"output_summary\": true, \"readtype\": {\"single_or_paired\": \"collection\", \"__current_case__\": 2, \"fastq_pair\": {\"__class__\": \"ConnectedValue\"}}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "9f66298c-9762-442b-afa5-1b8cd38095f5",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "trimmomatic",
+        "owner": "pjbriggs",
+        "changeset_revision": "835d5ebf270d",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "7": {
+      "id": 7,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/pjbriggs/trimmomatic/trimmomatic/0.41+galaxy0",
+      "tool_version": "0.41+galaxy0",
+      "name": "Trimmomatic",
+      "label": "Trimmomatic (Treatment)",
+      "annotation": "Stage 2: Adapter clipping (TruSeq3-PE-2, 2:30:10:2:true) + LEADING:3 TRAILING:3 SLIDINGWINDOW:4:15 MINLEN:36.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/pjbriggs/trimmomatic/trimmomatic/0.41+galaxy0",
+      "errors": null,
+      "input_connections": {
+        "readtype|fastq_pair": {
+          "id": 1,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "fastq_out_paired",
+          "type": "input"
+        },
+        {
+          "name": "fastq_out_unpaired",
+          "type": "input"
+        },
+        {
+          "name": "fastq_out_r1_paired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out_r2_paired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out_r1_unpaired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out_r2_unpaired",
+          "type": "data"
+        },
+        {
+          "name": "fastq_out",
+          "type": "data"
+        },
+        {
+          "name": "log_file",
+          "type": "txt"
+        },
+        {
+          "name": "err_file",
+          "type": "txt"
+        },
+        {
+          "name": "summary_file",
+          "type": "txt"
+        }
+      ],
+      "position": {
+        "left": 320,
+        "top": 420
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"illuminaclip\": {\"do_illuminaclip\": \"yes\", \"__current_case__\": 0, \"adapter_type\": {\"standard_or_custom\": \"standard\", \"__current_case__\": 0, \"adapter_fasta\": \"TruSeq3-PE-2.fa\"}, \"seed_mismatches\": \"2\", \"palindrome_clip_threshold\": \"30\", \"simple_clip_threshold\": \"10\", \"min_adapter_len\": \"2\", \"keep_both_reads\": true}, \"operations\": [{\"__index__\": 0, \"operation\": {\"name\": \"LEADING\", \"__current_case__\": 2, \"leading\": \"3\"}}, {\"__index__\": 1, \"operation\": {\"name\": \"TRAILING\", \"__current_case__\": 3, \"trailing\": \"3\"}}, {\"__index__\": 2, \"operation\": {\"name\": \"SLIDINGWINDOW\", \"__current_case__\": 0, \"window_size\": \"4\", \"required_quality\": \"15\"}}, {\"__index__\": 3, \"operation\": {\"name\": \"MINLEN\", \"__current_case__\": 1, \"minlen\": \"36\"}}], \"output_err\": false, \"output_logs\": false, \"output_summary\": true, \"readtype\": {\"single_or_paired\": \"collection\", \"__current_case__\": 2, \"fastq_pair\": {\"__class__\": \"ConnectedValue\"}}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "dbbee9b5-e015-4caa-bc6b-29c268fd2e4c",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "trimmomatic",
+        "owner": "pjbriggs",
+        "changeset_revision": "835d5ebf270d",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "8": {
+      "id": 8,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "tool_version": "0.74+galaxy1",
+      "name": "FastQC",
+      "label": "FastQC (Trimmed - Control)",
+      "annotation": "Stage 3a: Post-trim QC on surviving Control paired reads.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "errors": null,
+      "input_connections": {
+        "input_file": {
+          "id": 6,
+          "output_name": "fastq_out_paired"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "html_file",
+          "type": "html"
+        },
+        {
+          "name": "text_file",
+          "type": "txt"
+        }
+      ],
+      "position": {
+        "left": 660,
+        "top": 120
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"adapters\": null, \"contaminants\": null, \"input_file\": {\"__class__\": \"ConnectedValue\"}, \"kmers\": \"7\", \"limits\": null, \"min_length\": null, \"nogroup\": false, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "bf6f149d-d096-4a09-aa18-96a2e2e81906",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "fastqc",
+        "owner": "devteam",
+        "changeset_revision": "2c64fded1286",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "9": {
+      "id": 9,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "tool_version": "0.74+galaxy1",
+      "name": "FastQC",
+      "label": "FastQC (Trimmed - Treatment)",
+      "annotation": "Stage 3a: Post-trim QC on surviving Treatment paired reads.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/devteam/fastqc/fastqc/0.74+galaxy1",
+      "errors": null,
+      "input_connections": {
+        "input_file": {
+          "id": 7,
+          "output_name": "fastq_out_paired"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "html_file",
+          "type": "html"
+        },
+        {
+          "name": "text_file",
+          "type": "txt"
+        }
+      ],
+      "position": {
+        "left": 660,
+        "top": 560
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"adapters\": null, \"contaminants\": null, \"input_file\": {\"__class__\": \"ConnectedValue\"}, \"kmers\": \"7\", \"limits\": null, \"min_length\": null, \"nogroup\": false, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "3c327a1b-d65b-408a-b619-505621b5c442",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "fastqc",
+        "owner": "devteam",
+        "changeset_revision": "2c64fded1286",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "10": {
+      "id": 10,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/hisat2/hisat2/2.2.3+galaxy1",
+      "tool_version": "2.2.3+galaxy1",
+      "name": "HISAT2",
+      "label": "HISAT2 (Control)",
+      "annotation": "Stage 4a: Align trimmed Control pairs to custom genome with --no-spliced-alignment and RF strandness.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/hisat2/hisat2/2.2.3+galaxy1",
+      "errors": null,
+      "input_connections": {
+        "library|input_1": {
+          "id": 6,
+          "output_name": "fastq_out_paired"
+        },
+        "reference_genome|history_item": {
+          "id": 2,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "output_alignments",
+          "type": "bam"
+        },
+        {
+          "name": "output_unaligned_reads_l",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "output_aligned_reads_l",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "output_unaligned_reads_r",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "output_aligned_reads_r",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "summary_file",
+          "type": "txt"
+        },
+        {
+          "name": "novel_splicesite_output",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 660,
+        "top": 300
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"adv\": {\"alignment_options\": {\"alignment_options_selector\": \"defaults\", \"__current_case__\": 0}, \"input_options\": {\"input_options_selector\": \"defaults\", \"__current_case__\": 0}, \"other_options\": {\"other_options_selector\": \"defaults\", \"__current_case__\": 0}, \"output_options\": {\"output_options_selector\": \"defaults\", \"__current_case__\": 0}, \"reporting_options\": {\"reporting_options_selector\": \"defaults\", \"__current_case__\": 0}, \"sam_options\": {\"sam_options_selector\": \"defaults\", \"__current_case__\": 0}, \"scoring_options\": {\"scoring_options_selector\": \"defaults\", \"__current_case__\": 0}, \"spliced_options\": {\"spliced_options_selector\": \"advanced\", \"__current_case__\": 1, \"canonical_penalty\": \"0\", \"noncanonical_penalty\": \"12\", \"function_type\": \"G\", \"constant_term\": \"-8.0\", \"coefficient\": \"1.0\", \"nc_function_type\": \"G\", \"nc_constant_term\": \"-8.0\", \"nc_coefficient\": \"1.0\", \"min_intron\": \"20\", \"max_intron\": \"500000\", \"no_spliced_alignment_options\": {\"no_spliced_alignment\": \"--no-spliced-alignment\", \"__current_case__\": 0, \"minins\": \"0\", \"maxins\": \"500\"}, \"known_splice_gtf\": null, \"tma\": \"\", \"notmplen\": false, \"novel_splicesite_outfile\": false}}, \"library\": {\"type\": \"paired_collection\", \"__current_case__\": 2, \"input_1\": {\"__class__\": \"ConnectedValue\"}, \"rna_strandness\": \"RF\", \"paired_options\": {\"paired_options_selector\": \"defaults\", \"__current_case__\": 0}}, \"reference_genome\": {\"source\": \"history\", \"__current_case__\": 1, \"history_item\": {\"__class__\": \"ConnectedValue\"}}, \"sum\": {\"new_summary\": true, \"summary_file\": true}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "1c218021-5dae-4d80-9e63-8c02e58553d1",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "hisat2",
+        "owner": "iuc",
+        "changeset_revision": "f6ff91cb3120",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "11": {
+      "id": 11,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/hisat2/hisat2/2.2.3+galaxy1",
+      "tool_version": "2.2.3+galaxy1",
+      "name": "HISAT2",
+      "label": "HISAT2 (Treatment)",
+      "annotation": "Stage 4a: Align trimmed Treatment pairs to custom genome with --no-spliced-alignment and RF strandness.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/hisat2/hisat2/2.2.3+galaxy1",
+      "errors": null,
+      "input_connections": {
+        "library|input_1": {
+          "id": 7,
+          "output_name": "fastq_out_paired"
+        },
+        "reference_genome|history_item": {
+          "id": 2,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "output_alignments",
+          "type": "bam"
+        },
+        {
+          "name": "output_unaligned_reads_l",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "output_aligned_reads_l",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "output_unaligned_reads_r",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "output_aligned_reads_r",
+          "type": "fastqsanger"
+        },
+        {
+          "name": "summary_file",
+          "type": "txt"
+        },
+        {
+          "name": "novel_splicesite_output",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 660,
+        "top": 740
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"adv\": {\"alignment_options\": {\"alignment_options_selector\": \"defaults\", \"__current_case__\": 0}, \"input_options\": {\"input_options_selector\": \"defaults\", \"__current_case__\": 0}, \"other_options\": {\"other_options_selector\": \"defaults\", \"__current_case__\": 0}, \"output_options\": {\"output_options_selector\": \"defaults\", \"__current_case__\": 0}, \"reporting_options\": {\"reporting_options_selector\": \"defaults\", \"__current_case__\": 0}, \"sam_options\": {\"sam_options_selector\": \"defaults\", \"__current_case__\": 0}, \"scoring_options\": {\"scoring_options_selector\": \"defaults\", \"__current_case__\": 0}, \"spliced_options\": {\"spliced_options_selector\": \"advanced\", \"__current_case__\": 1, \"canonical_penalty\": \"0\", \"noncanonical_penalty\": \"12\", \"function_type\": \"G\", \"constant_term\": \"-8.0\", \"coefficient\": \"1.0\", \"nc_function_type\": \"G\", \"nc_constant_term\": \"-8.0\", \"nc_coefficient\": \"1.0\", \"min_intron\": \"20\", \"max_intron\": \"500000\", \"no_spliced_alignment_options\": {\"no_spliced_alignment\": \"--no-spliced-alignment\", \"__current_case__\": 0, \"minins\": \"0\", \"maxins\": \"500\"}, \"known_splice_gtf\": null, \"tma\": \"\", \"notmplen\": false, \"novel_splicesite_outfile\": false}}, \"library\": {\"type\": \"paired_collection\", \"__current_case__\": 2, \"input_1\": {\"__class__\": \"ConnectedValue\"}, \"rna_strandness\": \"RF\", \"paired_options\": {\"paired_options_selector\": \"defaults\", \"__current_case__\": 0}}, \"reference_genome\": {\"source\": \"history\", \"__current_case__\": 1, \"history_item\": {\"__class__\": \"ConnectedValue\"}}, \"sum\": {\"new_summary\": true, \"summary_file\": true}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "83692a89-eeff-4a0e-a691-fb5bffab0feb",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "hisat2",
+        "owner": "iuc",
+        "changeset_revision": "f6ff91cb3120",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "12": {
+      "id": 12,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/featurecounts/featurecounts/2.1.1+galaxy3",
+      "tool_version": "2.1.1+galaxy3",
+      "name": "featureCounts",
+      "label": "featureCounts (Control)",
+      "annotation": "Stage 5a: Reverse-stranded (-s 2) prokaryotic gene-level fragment counts (-t gene -g gene_id -p -B -C).",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/featurecounts/featurecounts/2.1.1+galaxy3",
+      "errors": null,
+      "input_connections": {
+        "alignment": {
+          "id": 10,
+          "output_name": "output_alignments"
+        },
+        "anno|reference_gene_sets": {
+          "id": 3,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "output_medium",
+          "type": "tabular"
+        },
+        {
+          "name": "output_bam",
+          "type": "bam"
+        },
+        {
+          "name": "output_short",
+          "type": "tabular"
+        },
+        {
+          "name": "output_full",
+          "type": "tabular"
+        },
+        {
+          "name": "output_summary",
+          "type": "tabular"
+        },
+        {
+          "name": "output_feature_lengths",
+          "type": "tabular"
+        },
+        {
+          "name": "output_jcounts",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 1020,
+        "top": 300
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"alignment\": {\"__class__\": \"ConnectedValue\"}, \"anno\": {\"anno_select\": \"history\", \"__current_case__\": 2, \"reference_gene_sets\": {\"__class__\": \"ConnectedValue\"}, \"gff_feature_type\": \"gene\", \"gff_feature_attribute\": \"gene_id\", \"summarization_level\": false}, \"extended_parameters\": {\"by_read_group\": false, \"exon_exon_junction_read_counting_enabled\": {\"count_exon_exon_junction_reads\": \"\", \"__current_case__\": 1}, \"frac_overlap\": \"0.0\", \"frac_overlap_feature\": \"0.0\", \"largest_overlap\": false, \"long_reads\": false, \"min_overlap\": \"1\", \"multifeatures\": {\"multifeat\": \"\", \"__current_case__\": 0}, \"read_extension_3p\": \"0\", \"read_extension_5p\": \"0\", \"read_reduction\": \"\", \"R\": false}, \"format\": \"tabdel_short\", \"include_feature_length_file\": false, \"pe_parameters\": {\"paired_end_status\": \"PE_fragments\", \"__current_case__\": 2, \"check_distance_enabled\": {\"P\": \"false\", \"__current_case__\": 1}, \"only_both_ends\": true, \"exclude_chimerics\": true}, \"read_filtering_parameters\": {\"ignore_dup\": false, \"mapping_quality\": \"0\", \"primary\": false, \"splitonly\": \"\"}, \"strand_specificity\": \"2\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "bbbfdbd6-5a08-4b97-b9bd-565a3fd2615a",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "featurecounts",
+        "owner": "iuc",
+        "changeset_revision": "ce3c9c1ac7ca",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "13": {
+      "id": 13,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/featurecounts/featurecounts/2.1.1+galaxy3",
+      "tool_version": "2.1.1+galaxy3",
+      "name": "featureCounts",
+      "label": "featureCounts (Treatment)",
+      "annotation": "Stage 5a: Reverse-stranded (-s 2) prokaryotic gene-level fragment counts (-t gene -g gene_id -p -B -C).",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/featurecounts/featurecounts/2.1.1+galaxy3",
+      "errors": null,
+      "input_connections": {
+        "alignment": {
+          "id": 11,
+          "output_name": "output_alignments"
+        },
+        "anno|reference_gene_sets": {
+          "id": 3,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "output_medium",
+          "type": "tabular"
+        },
+        {
+          "name": "output_bam",
+          "type": "bam"
+        },
+        {
+          "name": "output_short",
+          "type": "tabular"
+        },
+        {
+          "name": "output_full",
+          "type": "tabular"
+        },
+        {
+          "name": "output_summary",
+          "type": "tabular"
+        },
+        {
+          "name": "output_feature_lengths",
+          "type": "tabular"
+        },
+        {
+          "name": "output_jcounts",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 1020,
+        "top": 740
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"alignment\": {\"__class__\": \"ConnectedValue\"}, \"anno\": {\"anno_select\": \"history\", \"__current_case__\": 2, \"reference_gene_sets\": {\"__class__\": \"ConnectedValue\"}, \"gff_feature_type\": \"gene\", \"gff_feature_attribute\": \"gene_id\", \"summarization_level\": false}, \"extended_parameters\": {\"by_read_group\": false, \"exon_exon_junction_read_counting_enabled\": {\"count_exon_exon_junction_reads\": \"\", \"__current_case__\": 1}, \"frac_overlap\": \"0.0\", \"frac_overlap_feature\": \"0.0\", \"largest_overlap\": false, \"long_reads\": false, \"min_overlap\": \"1\", \"multifeatures\": {\"multifeat\": \"\", \"__current_case__\": 0}, \"read_extension_3p\": \"0\", \"read_extension_5p\": \"0\", \"read_reduction\": \"\", \"R\": false}, \"format\": \"tabdel_short\", \"include_feature_length_file\": false, \"pe_parameters\": {\"paired_end_status\": \"PE_fragments\", \"__current_case__\": 2, \"check_distance_enabled\": {\"P\": \"false\", \"__current_case__\": 1}, \"only_both_ends\": true, \"exclude_chimerics\": true}, \"read_filtering_parameters\": {\"ignore_dup\": false, \"mapping_quality\": \"0\", \"primary\": false, \"splitonly\": \"\"}, \"strand_specificity\": \"2\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "7da702f2-0247-469f-99f8-04835cdbc1a9",
+      "workflow_outputs": [],
+      "tool_shed_repository": {
+        "name": "featurecounts",
+        "owner": "iuc",
+        "changeset_revision": "ce3c9c1ac7ca",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "14": {
+      "id": 14,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "tool_version": "1.35+galaxy6",
+      "name": "MultiQC",
+      "label": "MultiQC #1 (Raw FastQC)",
+      "annotation": "Stage 1b: Aggregated raw FastQC dashboard across all Control and Treatment samples.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "errors": null,
+      "input_connections": {
+        "results_0|software_cond|output_0|input": {
+          "id": 4,
+          "output_name": "text_file"
+        },
+        "results_0|software_cond|output_1|input": {
+          "id": 5,
+          "output_name": "text_file"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "plots",
+          "type": "input"
+        },
+        {
+          "name": "png_plot",
+          "type": "input"
+        },
+        {
+          "name": "html_report",
+          "type": "html"
+        },
+        {
+          "name": "stats",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 660,
+        "top": -80
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"comment\": \"Stage 1: Raw read quality control (Control + Treatment)\", \"export\": false, \"flat\": false, \"image_content_input\": null, \"png_plots\": false, \"results\": [{\"__index__\": 0, \"software_cond\": {\"software\": \"fastqc\", \"__current_case__\": 9, \"output\": [{\"__index__\": 0, \"type\": \"data\", \"input\": {\"__class__\": \"ConnectedValue\"}}, {\"__index__\": 1, \"type\": \"data\", \"input\": {\"__class__\": \"ConnectedValue\"}}]}}], \"title\": \"MultiQC #1 - Raw FastQC\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "2b9fbbe0-7004-440b-85bd-ab0258abd348",
+      "workflow_outputs": [
+        {
+          "label": "MultiQC #1 - Raw FastQC Report",
+          "output_name": "html_report",
+          "uuid": "3e5f0254-72d7-499a-ac41-ed5df835dcd1"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "multiqc",
+        "owner": "iuc",
+        "changeset_revision": "ca7fced90f71",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "15": {
+      "id": 15,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "tool_version": "1.35+galaxy6",
+      "name": "MultiQC",
+      "label": "MultiQC #2 (Trimmed FastQC + Trimmomatic)",
+      "annotation": "Stage 3b: Aggregated post-trim FastQC and Trimmomatic survival report.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "errors": null,
+      "input_connections": {
+        "results_0|software_cond|output_0|input": {
+          "id": 8,
+          "output_name": "text_file"
+        },
+        "results_0|software_cond|output_1|input": {
+          "id": 9,
+          "output_name": "text_file"
+        },
+        "results_1|software_cond|input": {
+          "id": 6,
+          "output_name": "summary_file"
+        },
+        "results_2|software_cond|input": {
+          "id": 7,
+          "output_name": "summary_file"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "plots",
+          "type": "input"
+        },
+        {
+          "name": "png_plot",
+          "type": "input"
+        },
+        {
+          "name": "html_report",
+          "type": "html"
+        },
+        {
+          "name": "stats",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 1020,
+        "top": 40
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"comment\": \"Stage 3: Post-trimming quality control and read survival\", \"export\": false, \"flat\": false, \"image_content_input\": null, \"png_plots\": false, \"results\": [{\"__index__\": 0, \"software_cond\": {\"software\": \"fastqc\", \"__current_case__\": 9, \"output\": [{\"__index__\": 0, \"type\": \"data\", \"input\": {\"__class__\": \"ConnectedValue\"}}, {\"__index__\": 1, \"type\": \"data\", \"input\": {\"__class__\": \"ConnectedValue\"}}]}}, {\"__index__\": 1, \"software_cond\": {\"software\": \"trimmomatic\", \"__current_case__\": 32, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 2, \"software_cond\": {\"software\": \"trimmomatic\", \"__current_case__\": 32, \"input\": {\"__class__\": \"ConnectedValue\"}}}], \"title\": \"MultiQC #2 - Trimmed FastQC & Trimmomatic\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "f2334418-a31a-488e-8950-2bec2b8df24f",
+      "workflow_outputs": [
+        {
+          "label": "MultiQC #2 - Post-Trim QC Report",
+          "output_name": "html_report",
+          "uuid": "ba8c326c-2369-4ba9-8578-8fecf2f24347"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "multiqc",
+        "owner": "iuc",
+        "changeset_revision": "ca7fced90f71",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "16": {
+      "id": 16,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "tool_version": "1.35+galaxy6",
+      "name": "MultiQC",
+      "label": "MultiQC #3 (HISAT2 Alignment)",
+      "annotation": "Stage 4b: Aggregated HISAT2 alignment rates (expect ~99% for L. johnsonii N6.2).",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "errors": null,
+      "input_connections": {
+        "results_0|software_cond|input": {
+          "id": 10,
+          "output_name": "summary_file"
+        },
+        "results_1|software_cond|input": {
+          "id": 11,
+          "output_name": "summary_file"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "plots",
+          "type": "input"
+        },
+        {
+          "name": "png_plot",
+          "type": "input"
+        },
+        {
+          "name": "html_report",
+          "type": "html"
+        },
+        {
+          "name": "stats",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 1020,
+        "top": 520
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"comment\": \"Stage 4: HISAT2 prokaryotic alignment rates\", \"export\": false, \"flat\": false, \"image_content_input\": null, \"png_plots\": false, \"results\": [{\"__index__\": 0, \"software_cond\": {\"software\": \"hisat2\", \"__current_case__\": 14, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 1, \"software_cond\": {\"software\": \"hisat2\", \"__current_case__\": 14, \"input\": {\"__class__\": \"ConnectedValue\"}}}], \"title\": \"MultiQC #3 - HISAT2 Alignment Summary\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "1ee8993e-f9b9-4bd8-8335-305025e91f73",
+      "workflow_outputs": [
+        {
+          "label": "MultiQC #3 - HISAT2 Alignment Report",
+          "output_name": "html_report",
+          "uuid": "71b7cee3-5fbf-4c75-b7cb-256a31117397"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "multiqc",
+        "owner": "iuc",
+        "changeset_revision": "ca7fced90f71",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "17": {
+      "id": 17,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "tool_version": "1.35+galaxy6",
+      "name": "MultiQC",
+      "label": "MultiQC #4 (featureCounts Summary)",
+      "annotation": "Stage 5b: Aggregated featureCounts assignment rates (expect >80% Assigned with -t gene -s 2).",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/multiqc/multiqc/1.35+galaxy6",
+      "errors": null,
+      "input_connections": {
+        "results_0|software_cond|input": {
+          "id": 12,
+          "output_name": "output_summary"
+        },
+        "results_1|software_cond|input": {
+          "id": 13,
+          "output_name": "output_summary"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "plots",
+          "type": "input"
+        },
+        {
+          "name": "png_plot",
+          "type": "input"
+        },
+        {
+          "name": "html_report",
+          "type": "html"
+        },
+        {
+          "name": "stats",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 1380,
+        "top": 740
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"comment\": \"Stage 5: featureCounts gene assignment summary\", \"export\": false, \"flat\": false, \"image_content_input\": null, \"png_plots\": false, \"results\": [{\"__index__\": 0, \"software_cond\": {\"software\": \"featureCounts\", \"__current_case__\": 10, \"input\": {\"__class__\": \"ConnectedValue\"}}}, {\"__index__\": 1, \"software_cond\": {\"software\": \"featureCounts\", \"__current_case__\": 10, \"input\": {\"__class__\": \"ConnectedValue\"}}}], \"title\": \"MultiQC #4 - featureCounts Assignment Summary\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "2fea8eba-bd3c-4a45-9fa2-c678b1d89ce6",
+      "workflow_outputs": [
+        {
+          "label": "MultiQC #4 - featureCounts Report",
+          "output_name": "html_report",
+          "uuid": "08bd41c4-90f1-4a55-b96a-1badf9842b09"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "multiqc",
+        "owner": "iuc",
+        "changeset_revision": "ca7fced90f71",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "18": {
+      "id": 18,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy6",
+      "tool_version": "2.11.40.8+galaxy6",
+      "name": "DESeq2",
+      "label": "DESeq2 (Bile vs. Control)",
+      "annotation": "Stage 6: Differential expression testing (Level 1 = bile numerator / Level 2 = control baseline) with PCA PDF and normalized counts.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deseq2/deseq2/2.11.40.8+galaxy6",
+      "errors": null,
+      "input_connections": {
+        "select_data|rep_factorName_0|rep_factorLevel_0|countsFile": {
+          "id": 13,
+          "output_name": "output_short"
+        },
+        "select_data|rep_factorName_0|rep_factorLevel_1|countsFile": {
+          "id": 12,
+          "output_name": "output_short"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "split_output",
+          "type": "input"
+        },
+        {
+          "name": "deseq_out",
+          "type": "tabular"
+        },
+        {
+          "name": "plots",
+          "type": "pdf"
+        },
+        {
+          "name": "sizefactors_out",
+          "type": "tabular"
+        },
+        {
+          "name": "counts_out",
+          "type": "tabular"
+        },
+        {
+          "name": "rlog_out",
+          "type": "tabular"
+        },
+        {
+          "name": "vst_out",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 1380,
+        "top": 420
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"advanced_options\": {\"auto_mean_filter_off\": false, \"esf_cond\": {\"esf\": \"\", \"__current_case__\": 0}, \"fit_type\": \"1\", \"lfc_shrinkage_type\": \"none\", \"outlier_filter_off\": false, \"outlier_replace_off\": false, \"prefilter_conditional\": {\"prefilter\": \"\", \"__current_case__\": 1}, \"use_beta_priors\": false}, \"batch_factors\": null, \"header\": true, \"output_options\": {\"alpha_ma\": \"0.1\", \"output_selector\": [\"pdf\", \"normCounts\"]}, \"select_data\": {\"how\": \"datasets_per_level\", \"__current_case__\": 1, \"rep_factorName\": [{\"__index__\": 0, \"factorName\": \"condition\", \"rep_factorLevel\": [{\"__index__\": 0, \"factorLevel\": \"bile\", \"countsFile\": {\"__class__\": \"ConnectedValue\"}}, {\"__index__\": 1, \"factorLevel\": \"control\", \"countsFile\": {\"__class__\": \"ConnectedValue\"}}]}]}, \"tximport\": {\"tximport_selector\": \"count\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "b272af9f-9f87-4991-9001-0140a91725d3",
+      "workflow_outputs": [
+        {
+          "label": "DESeq2 Results Table",
+          "output_name": "deseq_out",
+          "uuid": "6e5172c0-8651-41e8-9f85-489097f7458b"
+        },
+        {
+          "label": "DESeq2 Diagnostic Plots (PCA, MA, Dispersion)",
+          "output_name": "plots",
+          "uuid": "cf4d8443-83aa-4120-97c3-5c4dc3dae295"
+        },
+        {
+          "label": "DESeq2 Normalized Counts",
+          "output_name": "counts_out",
+          "uuid": "8d755395-6246-4df6-ba7c-3eacc0ff0898"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "deseq2",
+        "owner": "iuc",
+        "changeset_revision": "eaeb33f475e9",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "19": {
+      "id": 19,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate/1.1.0+galaxy1",
+      "tool_version": "1.1.0+galaxy1",
+      "name": "Annotate DESeq2/DEXSeq output tables",
+      "label": "Annotate DESeq2 Table",
+      "annotation": "Stage 7a: Join DESeq2 results with prokaryotic GTF annotations (feature_type=gene).",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/deg_annotate/deg_annotate/1.1.0+galaxy1",
+      "errors": null,
+      "input_connections": {
+        "annotation": {
+          "id": 3,
+          "output_name": "output"
+        },
+        "input_table": {
+          "id": 18,
+          "output_name": "deseq_out"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 1720,
+        "top": 320
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"advanced_parameters\": {\"gff_attributes\": \"gene_biotype, gene\", \"gff_feature_attribute\": \"gene_id\", \"gff_feature_type\": \"gene\", \"gff_transcript_attribute\": \"transcript_id\"}, \"annotation\": {\"__class__\": \"ConnectedValue\"}, \"input_table\": {\"__class__\": \"ConnectedValue\"}, \"mode\": \"degseq\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "03bc2a69-7997-442b-aed6-af9835dcec0a",
+      "workflow_outputs": [
+        {
+          "label": "Annotated DESeq2 Table",
+          "output_name": "output",
+          "uuid": "9b9d38d8-1b85-4ce8-8b79-3712435e0ce9"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "deg_annotate",
+        "owner": "iuc",
+        "changeset_revision": "e81fbbea6e8f",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "20": {
+      "id": 20,
+      "type": "tool",
+      "tool_id": "Filter1",
+      "tool_version": "1.1.1",
+      "name": "Filter",
+      "label": "Filter Significant DEGs",
+      "annotation": "Stage 7b: Retain significant DEGs with padj < 0.05 (c7) and |log2FC| >= 1 (c3).",
+      "content_id": "Filter1",
+      "errors": null,
+      "input_connections": {
+        "input": {
+          "id": 19,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out_file1",
+          "type": "data"
+        }
+      ],
+      "position": {
+        "left": 2040,
+        "top": 420
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"cond\": \"c7 < 0.05 and abs(c3) >= 1\", \"header_lines\": \"0\", \"input\": {\"__class__\": \"ConnectedValue\"}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "1db90488-8db0-4fef-a15f-bb0a7c8c8f07",
+      "workflow_outputs": [
+        {
+          "label": "Significant DEGs (padj < 0.05, |log2FC| >= 1)",
+          "output_name": "out_file1",
+          "uuid": "31548f68-243b-41fe-8ec4-f9c9316252f9"
+        }
+      ]
+    },
+    "21": {
+      "id": 21,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.4+galaxy0",
+      "tool_version": "4.0.4+galaxy0",
+      "name": "Volcano Plot",
+      "label": "Volcano Plot",
+      "annotation": "Stage 8a: Volcano plot of all tested genes (FDR < 0.05, |log2FC| >= 1.0, top 15 labeled).",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/volcanoplot/volcanoplot/4.0.4+galaxy0",
+      "errors": null,
+      "input_connections": {
+        "input": {
+          "id": 19,
+          "output_name": "output"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "plot",
+          "type": "pdf"
+        },
+        {
+          "name": "rscript",
+          "type": "txt"
+        }
+      ],
+      "position": {
+        "left": 2040,
+        "top": 180
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"input\": {\"__class__\": \"ConnectedValue\"}, \"labels\": {\"label_select\": \"signif\", \"__current_case__\": 0, \"top_num\": \"15\"}, \"lfc_thresh\": \"1.0\", \"out_options\": {\"rscript_out\": false}, \"plot_options\": {\"boxes\": true, \"legend\": \"Expression\", \"legend_labs\": \"Down,Not Sig,Up\", \"title\": \"Bile Stress vs. Control (Volcano Plot)\", \"xlab\": \"log2(Fold Change)\", \"xmax\": null, \"xmin\": null, \"ylab\": \"-log10(padj)\", \"ymax\": null}, \"shape_or_facet\": null, \"signif_thresh\": \"0.05\", \"with_header\": {\"header\": \"auto\", \"__current_case__\": 0, \"fdr_col\": \"7\", \"pval_col\": \"6\", \"lfc_col\": \"3\", \"label_col\": \"1\", \"shape_col\": null}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "ddbea03c-682c-49d0-9a87-fadf209cbb58",
+      "workflow_outputs": [
+        {
+          "label": "Volcano Plot (PDF)",
+          "output_name": "plot",
+          "uuid": "ce3461fa-82e3-4a88-96f9-cd9426e08335"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "volcanoplot",
+        "owner": "iuc",
+        "changeset_revision": "fb7c8c458459",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    },
+    "22": {
+      "id": 22,
+      "type": "tool",
+      "tool_id": "Show beginning1",
+      "tool_version": "1.0.2",
+      "name": "Select first",
+      "label": "Extract Counts Header",
+      "annotation": "Grab row 1 (sample names) from DESeq2 normalized counts to preserve column headers for Heatmap2.",
+      "content_id": "Show beginning1",
+      "errors": null,
+      "input_connections": {
+        "input": {
+          "id": 18,
+          "output_name": "counts_out"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out_file1",
+          "type": "data"
+        }
+      ],
+      "position": {
+        "left": 1720,
+        "top": 560
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"header\": false, \"input\": {\"__class__\": \"ConnectedValue\"}, \"lineNum\": \"1\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "8b21ff4a-2450-42e0-852f-0f7fb51ff031",
+      "workflow_outputs": []
+    },
+    "23": {
+      "id": 23,
+      "type": "tool",
+      "tool_id": "comp1",
+      "tool_version": "1.0.2",
+      "name": "Compare two Datasets",
+      "label": "Subset DEG Normalized Counts",
+      "annotation": "Keep normalized count rows matching significant DEG IDs (works for any number of samples).",
+      "content_id": "comp1",
+      "errors": null,
+      "input_connections": {
+        "input1": {
+          "id": 18,
+          "output_name": "counts_out"
+        },
+        "input2": {
+          "id": 20,
+          "output_name": "out_file1"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out_file1",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 2340,
+        "top": 520
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"field1\": \"1\", \"field2\": \"1\", \"input1\": {\"__class__\": \"ConnectedValue\"}, \"input2\": {\"__class__\": \"ConnectedValue\"}, \"mode\": \"N\", \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "efd1374f-a29e-4602-afed-4782e7fc0a86",
+      "workflow_outputs": []
+    },
+    "24": {
+      "id": 24,
+      "type": "tool",
+      "tool_id": "cat1",
+      "tool_version": "1.0.0",
+      "name": "Concatenate datasets",
+      "label": "Restore Header on DEG Counts",
+      "annotation": "Prepend sample-name header row onto subsetted DEG normalized counts matrix.",
+      "content_id": "cat1",
+      "errors": null,
+      "input_connections": {
+        "input1": {
+          "id": 22,
+          "output_name": "out_file1"
+        },
+        "queries_0|input2": {
+          "id": 23,
+          "output_name": "out_file1"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "out_file1",
+          "type": "tabular"
+        }
+      ],
+      "position": {
+        "left": 2640,
+        "top": 520
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"input1\": {\"__class__\": \"ConnectedValue\"}, \"queries\": [{\"__index__\": 0, \"input2\": {\"__class__\": \"ConnectedValue\"}}], \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "0d131a55-67cc-4eba-862b-d01e03ffea15",
+      "workflow_outputs": []
+    },
+    "25": {
+      "id": 25,
+      "type": "tool",
+      "tool_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+      "tool_version": "3.3.0+galaxy0",
+      "name": "heatmap2",
+      "label": "Heatmap2 (Significant DEGs)",
+      "annotation": "Stage 8b: Clustered row Z-score heatmap of log2(counts + 1) across all significant DEGs.",
+      "content_id": "toolshed.g2.bx.psu.edu/repos/iuc/ggplot2_heatmap2/ggplot2_heatmap2/3.3.0+galaxy0",
+      "errors": null,
+      "input_connections": {
+        "input1": {
+          "id": 24,
+          "output_name": "out_file1"
+        }
+      },
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "output1",
+          "type": "pdf"
+        }
+      ],
+      "position": {
+        "left": 2940,
+        "top": 520
+      },
+      "post_job_actions": {},
+      "tool_state": "{\"cluster_cond\": {\"cluster\": \"yes\", \"__current_case__\": 0, \"cluster_cols_rows\": \"both\", \"distance\": \"euclidean\", \"clustering\": \"complete\"}, \"colorchoice\": {\"type\": \"palettes\", \"__current_case__\": 0, \"name\": \"RdBu\"}, \"image_file_format\": \"pdf\", \"input1\": {\"__class__\": \"ConnectedValue\"}, \"key\": \"Row Z-score\", \"labels\": \"columns\", \"title\": \"Significant DEGs Heatmap (Bile vs. Control)\", \"transform\": \"log2plus1\", \"zscore_cond\": {\"zscore\": \"rows\", \"__current_case__\": 1}, \"__page__\": null, \"__rerun_remap_job_id__\": null}",
+      "uuid": "bf19b405-31a1-41b6-af71-6ddc30fe48ec",
+      "workflow_outputs": [
+        {
+          "label": "DEG Heatmap2 (PDF)",
+          "output_name": "output1",
+          "uuid": "98a35900-3884-419e-9d31-c2af5e62a9bc"
+        }
+      ],
+      "tool_shed_repository": {
+        "name": "ggplot2_heatmap2",
+        "owner": "iuc",
+        "changeset_revision": "94f3fd9ade04",
+        "tool_shed": "toolshed.g2.bx.psu.edu"
+      }
+    }
+  },
+  "tags": [
+    "BT338IU",
+    "RNA-seq",
+    "prokaryotic",
+    "DESeq2",
+    "usegalaxy.eu"
+  ],
+  "uuid": "d02fb9b5-5268-4370-bd2f-81acd8bbe4b6",
+  "version": 1
+}
