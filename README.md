@@ -14,8 +14,9 @@ prac-bioinfo-2026/
 ├── pyproject.toml                             # uv Python dependencies & tooling
 ├── renv.lock                                  # Locked R / Bioconductor environment
 ├── docs/
-│   ├── pipeline_self-study-guide.md           # Tool-by-tool biological & algorithmic guide
-│   └── workflow-automation_master-plan.md     # Lecture-by-lecture execution playbook
+│   ├── group-project_plain-english-report.md  # Group 04 RNA-seq report
+│   ├── lecture-04_cachyos-setup.md            # CachyOS local setup guide
+│   └── outdated/                              # Archived superseded guides
 ├── group-project/                             # Cross-lesson Group 04 RNA-seq project (PRJNA964723)
 │   ├── srr-list.txt                           # SRA run accessions for Group 04
 │   ├── scripts/                               # Sequential fetch, QC, trim & count shell scripts
@@ -27,12 +28,12 @@ prac-bioinfo-2026/
 │   └── lecture-01/                            # Slides, exercises, screenshots & lab reports
 ├── homework/
 │   └── week-01/                               # Weekly homework guidelines, reports & figures
+├── planning/
+│   └── galaxy-rnaseq_master-guide.md          # Galaxy & local RNA-seq execution master guide
 ├── prelabs/                                   # Pre-lab preparation notes, figures & prompts
-├── references/
-│   ├── lab-manual.pdf                         # Official 74-page BT338IU lab manual
-│   ├── lab-manual_overview.md                 # Structured summary of tools & workload
-│   └── group-datasets.xlsx                    # Class RNA-seq SRA & reference genome sheets
-├── src/                                       # Reference Python & R CLI automation suite
+├── references/                                # Lab manuals, overview notes & dataset sheets
+├── renv/                                      # R environment activation & library metadata
+├── scripts/                                   # Utility shell scripts
 └── tests/                                     # CLI contract & offline unit tests
 ```
 
@@ -55,14 +56,9 @@ prac-bioinfo-2026/
 ## Quickstart
 
 ```bash
-# Inspect any CLI contract
-uv run python3 src/db_miner.py --help
-uv run python3 src/rnaseq_pipeline.py --list-groups
-mamba run -n ngs Rscript src/dge_analysis.R --help
-
 # Run verification tests
-uv run ruff check src tests
+uv run ruff check tests
 uv run pytest tests/
 ```
 
-See [workflow-automation_master-plan.md](docs/workflow-automation_master-plan.md) for the complete week-by-week command guide.
+See [galaxy-rnaseq_master-guide.md](planning/galaxy-rnaseq_master-guide.md) and [group-project_plain-english-report.md](docs/group-project_plain-english-report.md) for the RNA-seq execution guide and Group 04 report.
