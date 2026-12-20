@@ -1,8 +1,6 @@
 # BT338IU: Practice in Bioinformatics (`prac-bioinfo-2026`)
 
-Local, reproducible Python and R automation suite for **BT338IU – Practice in Bioinformatics** at International University – VNUHCM (School of Biotechnology; Instructor: Tran Minh Nhựt, PhD).
-
-Designed to replace slow web-queue bottlenecks (UseGalaxy, PDB2PQR server, AlphaFold Server) and repetitive GUI clicking with fast, customizable local pipelines whose outputs match Dr. Nhựt's lecture slides and submission checklists 1:1.
+Coursework, laboratory guides, and reproducible local RNA-seq workflows for **BT338IU – Practice in Bioinformatics** at International University – VNUHCM (School of Biotechnology; Instructor: Tran Minh Nhựt, PhD).
 
 ---
 
@@ -10,55 +8,47 @@ Designed to replace slow web-queue bottlenecks (UseGalaxy, PDB2PQR server, Alpha
 
 ```text
 prac-bioinfo-2026/
-├── AGENTS.md                                  # Workspace, scripting & report guidelines
-├── pyproject.toml                             # uv Python dependencies & tooling
-├── renv.lock                                  # Locked R / Bioconductor environment
-├── docs/
-│   ├── group-project_plain-english-report.md  # Group 04 RNA-seq report
-│   ├── lecture-04_cachyos-setup.md            # CachyOS local setup guide
-│   └── outdated/                              # Archived superseded guides
-├── group-project/                             # Cross-lesson Group 04 RNA-seq project (PRJNA964723)
-│   ├── srr-list.txt                           # SRA run accessions for Group 04
-│   ├── scripts/                               # Sequential fetch, QC, trim & count shell scripts
-│   ├── fastqc/, fastqc-trimmed/               # Pre- and post-trimming FastQC reports
-│   ├── multiqc/, multiqc-trimmed/             # Aggregated MultiQC reports & plots
-│   ├── counts/, logs/                         # featureCounts matrix & Trimmomatic/HISAT2 logs
-│   └── fastq/, trimmed/, ref/, align/         # Heavy sequencing/alignment data (gitignored)
-├── lectures/
-│   └── lecture-01/                            # Slides, exercises, screenshots & lab reports
-├── homework/
-│   └── week-01/                               # Weekly homework guidelines, reports & figures
-├── planning/
-│   └── galaxy-rnaseq_master-guide.md          # Galaxy & local RNA-seq execution master guide
-├── prelabs/                                   # Pre-lab preparation notes, figures & prompts
-├── references/                                # Lab manuals, overview notes & dataset sheets
-├── renv/                                      # R environment activation & library metadata
-├── scripts/                                   # Utility shell scripts
-└── tests/                                     # CLI contract & offline unit tests
+├── AGENTS.md                        # Workspace, scripting & report guidelines
+├── pyproject.toml                   # uv Python dependencies & tooling
+├── renv.lock                        # Locked R / Bioconductor environment
+├── references/                      # Course-wide references (lab manual, dataset sheet)
+│   ├── group-datasets.xlsx
+│   ├── lab-manual.pdf
+│   └── lab-manual_overview.md
+├── lectures/                        # Lecture slides, guides, exercises & lab work
+│   ├── lecture-01/                  # Slides, Exercise 1 review, report & screenshots
+│   ├── lecture-02-03/               # Combined Lecture 2 & 3 slides
+│   ├── lecture-04/                  # Slides, prep PDF & CachyOS local setup guide
+│   ├── lecture-05/                  # Lecture 5 slides
+│   └── lecture-06/                  # Slides & individual assignment workflow guide
+├── prelabs/                         # Pre-lab notes, figures & assignment prompts
+├── group-project/                   # Cross-lesson Group 04 RNA-seq project (PRJNA964723)
+│   ├── docs/                        # Galaxy master guide & plain-English pipeline report
+│   ├── reports/                     # Lab report 1 PDF & Week 1 QC report/figures
+│   ├── scripts/                     # Sequential fetch, QC, trim, align, count & DESeq2 scripts
+│   ├── workflows/                   # Exported Galaxy workflow (.ga)
+│   ├── fastqc/, fastqc-trimmed/     # Pre- and post-trimming FastQC reports
+│   ├── multiqc/, multiqc-trimmed/, multiqc-hisat2/
+│   ├── counts/, dge/, logs/         # featureCounts matrix, DESeq2 results & logs
+│   └── fastq/, trimmed/, ref/, align/  # Heavy sequencing/alignment data (gitignored)
+├── renv/                            # R environment activation & library metadata
+└── scripts/                         # Utility scripts (remove_blast2go.sh)
 ```
 
 ---
 
-## Tooling Matrix
+## Environments
 
-| Lecture(s) | Manual Workflow | Local Accelerated CLI | Runtime Environment |
-| :--- | :--- | :--- | :--- |
-| **1** | Manual NCBI/UniProt/PubChem/PDB browsing | `uv run python3 src/db_miner.py` (+ `ncbi-fetch`) | `uv` + `$PATH` |
-| **1** | Web BLAST + MEGA GUI | `uv run python3 src/phylo_pipeline.py` | `uv` + `ngs` (`mafft`, `FastTree`, `blast`) |
-| **1–2** | UseGalaxy web queues (`FastQC → HISAT2 → HTSeq`) | `uv run python3 src/rnaseq_pipeline.py` | `uv` + `ngs` (`fastp`, `Salmon`/`STAR`/`HISAT2`, `featureCounts`) |
-| **2, 5** | Manual RStudio `DESeq2` + commercial `Blast2GO` | `mamba run -n ngs Rscript src/dge_analysis.R` | `ngs` + `renv` (`DESeq2`, `GEOquery`, `clusterProfiler`) |
-| **3** | PyMOL GUI + PDB2PQR web server | `uv run python3 src/structure_viz.py` | `uv` + `sbvs` (`pymol`, `pdb2pqr`, `apbs`) |
-| **4A** | Windows PowerShell `mod10.7` (15 manual runs) | `uv run python3 src/homology_model.py` | `uv` + `sbvs` (`modeller`, `pymol`) |
-| **4B** | `alphafoldserver.com` wait queues | `uv run python3 src/alphafold_client.py` | `uv` + `sbvs` (`pymol`) |
+- **Python (`uv`):** `uv run python3 <script>.py`
+- **NGS & Phylogeny (`mamba` `ngs`):** `fastqc`, `fastp`, `trimmomatic`, `hisat2`, `star`, `salmon`, `samtools`, `bcftools`, `subread` (`featureCounts`), `htseq`, `multiqc`, `sra-tools`, `mafft`, `fasttree`, `blast`
+- **R / Bioconductor (`mamba` `ngs` + `renv`):** `DESeq2`, `edgeR`, `GEOquery`, `clusterProfiler`, `enrichplot`, `ggtree`, `ape`
+- **Structural Bioinformatics (`mamba` `sbvs`):** `pymol-open-source`, `pdb2pqr`, `apbs`, `modeller`, `biopython`
 
 ---
 
-## Quickstart
+## Key Links
 
-```bash
-# Run verification tests
-uv run ruff check tests
-uv run pytest tests/
-```
-
-See [galaxy-rnaseq_master-guide.md](planning/galaxy-rnaseq_master-guide.md) and [group-project_plain-english-report.md](docs/group-project_plain-english-report.md) for the RNA-seq execution guide and Group 04 report.
+- [galaxy-rnaseq_master-guide.md](group-project/docs/galaxy-rnaseq_master-guide.md) — Galaxy & local RNA-seq execution guide
+- [plain-english-report.md](group-project/docs/plain-english-report.md) — Group 04 pipeline summary report
+- [lab-report-01_group-04.pdf](group-project/reports/lab-report-01_group-04.pdf) — Group 04 Lab Report 1
+- [group-04-qc.md](group-project/reports/week-01-qc/group-04-qc.md) — Group 04 Week 1 FastQC report

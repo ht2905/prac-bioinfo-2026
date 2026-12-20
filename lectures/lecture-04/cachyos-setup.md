@@ -1,6 +1,6 @@
 # Lecture 04 Preparation — CachyOS Setup Guide
 
-This guide translates the steps in [lecture-04_preparation.pdf](../references/lecture-04_preparation.pdf) into exact commands for your CachyOS laptop (KDE Plasma on Wayland, with `miniforge3` environments `ngs` and `sbvs`).
+This guide translates the steps in [preparation.pdf](preparation.pdf) into exact commands for your CachyOS laptop (KDE Plasma on Wayland, with `miniforge3` environments `ngs` and `sbvs`).
 
 ## Current Status on This Machine
 

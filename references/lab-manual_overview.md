@@ -1,6 +1,6 @@
 # Practice in Bioinformatics (`BT338IU`) — Lab Manual Overview
 
-- **Source:** [lab-manual.pdf](file:///home/ht2905/Documents/undergrad-materials-2024-2028/practice-in-bioinformatics/lab-manual.pdf) (74 pages)
+- **Source:** [lab-manual.pdf](lab-manual.pdf) (74 pages)
 - **Institution:** International University – VNUHCM, School of Biotechnology
 - **Instructor:** Tran Minh Nhựt, PhD *(Manual composed/edited by Thu Vo, PhD & Nhut Tran, PhD — Nov 2025)*
 

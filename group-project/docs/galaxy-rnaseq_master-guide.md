@@ -3,13 +3,13 @@
 - **Course:** BT338IU – Practice in Bioinformatics (HCMIU – VNUHCM, School of Biotechnology)
 - **Target Platform:** [usegalaxy.eu](https://usegalaxy.eu/)
 - **Reference Dataset (Group 04):** `PRJNA964723` — *Lactobacillus johnsonii* N6.2 (`GCF_000498675.1`), 3 Control (MRS broth) vs. 3 Bile Stress (0.2% bovine bile), paired-end Illumina RNA-seq
-- **Sources Cross-Checked:** [lab-manual.pdf](../references/lab-manual.pdf) (Lectures 1–2, pp. 14–25), TA guide [filter-fasta-guide.pdf](../references/filter-fasta-guide.pdf) (DEG FASTA extraction + Blast2GO/Modeller/PyMOL setup), & verified local Group 04 pipeline in [group-project/scripts/](../group-project/scripts/)
+- **Sources Cross-Checked:** [lab-manual.pdf](../../references/lab-manual.pdf) (Lectures 1–2, pp. 14–25), TA guide `filter-fasta-guide.pdf` (DEG FASTA extraction + Blast2GO/Modeller/PyMOL setup; removed from repo), & verified local Group 04 pipeline in [scripts/](../scripts/)
 
 ---
 
 ## 1. Pipeline Gap-Check: What You Missed & Why the Lab Manual Feels Disconnected
 
-Your professor's live Galaxy demo follows the **Galaxy Training Network (GTN)** *Reference-based RNA-Seq data analysis* tutorial (linked on p. 25 of [lab-manual.pdf](../references/lab-manual.pdf)), whereas the printed text of Lecture 2 (pp. 21–24) describes an older CLI/RStudio hybrid (`HTSeq` + local `DESeq2` + `Blast2GO`). That mismatch—combined with clicking tools one by one without Dataset Collections—is why the steps felt disconnected.
+Your professor's live Galaxy demo follows the **Galaxy Training Network (GTN)** *Reference-based RNA-Seq data analysis* tutorial (linked on p. 25 of [lab-manual.pdf](../../references/lab-manual.pdf)), whereas the printed text of Lecture 2 (pp. 21–24) describes an older CLI/RStudio hybrid (`HTSeq` + local `DESeq2` + `Blast2GO`). That mismatch—combined with clicking tools one by one without Dataset Collections—is why the steps felt disconnected.
 
 ### What Was Missing From Your Recalled Chain
 
@@ -136,7 +136,7 @@ Use this table to understand (and explain on the exam) **why** every parameter e
 
 ### Stage 2 — Adapter & Quality Trimming (`Trimmomatic`)
 - **What it does:** Strips artificial Illumina sequencing adapters and cuts off low-quality bases at the ends of reads, discarding fragments that become too short to map uniquely.
-- **Exact Parameters & Why Each Was Chosen** (matching [03_trim_reads.sh](../group-project/scripts/03_trim_reads.sh)):
+- **Exact Parameters & Why Each Was Chosen** (matching [03_trim_reads.sh](../scripts/03_trim_reads.sh)):
   1. **Paired-end mode:** `Paired-end (as collection)` — keeps `_1` and `_2` mates synchronized; if one mate is discarded, the survivor goes to an *unpaired* bucket rather than breaking pair order.
   2. **Initial `ILLUMINACLIP` = Yes (`TruSeq3-PE-2` adapters, `2:30:10:2:true`):**
      - `2` (seed mismatches): allows up to 2 sequencing errors when detecting the adapter seed.
@@ -155,7 +155,7 @@ Use this table to understand (and explain on the exam) **why** every parameter e
 
 ### Stage 4 — Reference-Based Alignment (`HISAT2` → `MultiQC #3`)
 - **What it does:** Maps every trimmed read pair onto the *L. johnsonii* N6.2 reference genome (`genomic.fna`), producing coordinate-sorted `BAM` files and per-sample alignment summaries.
-- **Exact Parameters & Why Each Was Chosen** (matching [05_align_hisat2.sh](../group-project/scripts/05_align_hisat2.sh)):
+- **Exact Parameters & Why Each Was Chosen** (matching [05_align_hisat2.sh](../scripts/05_align_hisat2.sh)):
   - **Source for reference genome:** `Use a genome from history` → select `genomic.fna` (Galaxy builds the FM-index automatically on the fly).
   - **Input reads:** `Paired-end Dataset Collection` → Trimmomatic's `paired` output.
   - **Spliced alignment options → Disable spliced alignment:** **`Yes` (`--no-spliced-alignment`)** — *prokaryotic fix* (bacteria lack introns).
@@ -165,7 +165,7 @@ Use this table to understand (and explain on the exam) **why** every parameter e
 
 ### Stage 5 — Gene Expression Quantification (`featureCounts` → `MultiQC #4`)
 - **What it does:** Counts how many aligned cDNA fragments overlap each annotated gene in `genomic.gtf`, producing one 2-column count table (`Geneid`, `Count`) per sample.
-- **Exact Parameters & Why Each Was Chosen** (matching [07_count_features.sh](../group-project/scripts/07_count_features.sh)):
+- **Exact Parameters & Why Each Was Chosen** (matching [07_count_features.sh](../scripts/07_count_features.sh)):
   - **Alignment file:** HISAT2 sorted `.bam` collection.
   - **Specify strand information:** **`Stranded (Reverse)` (`-s 2`)** — empirically confirmed dUTP library orientation.
   - **Gene annotation file:** `In your history` → select `genomic.gtf`.
@@ -183,7 +183,7 @@ Use this table to understand (and explain on the exam) **why** every parameter e
   - **Factor Name:** `condition`
   - **Factor Level 1 (Treatment — numerator!):** `bile` → select the 3 Bile count files (`SRR24376031`, `SRR24376032`, `SRR24376034`).
   - **Factor Level 2 (Control — denominator/baseline!):** `control` → select the 3 Control count files (`SRR24376033`, `SRR24376035`, `SRR24376036`).
-  - **Critical Galaxy `DESeq2` Quirk:** Galaxy computes `Level 1 / Level 2`. Putting **`bile` as Level 1** and **`control` as Level 2** guarantees that **positive $\log_2\text{FC}$ = Upregulated in Bile** (matching [08_deseq2_dge.R](../group-project/scripts/08_deseq2_dge.R)). If you swap them, all signs flip!
+  - **Critical Galaxy `DESeq2` Quirk:** Galaxy computes `Level 1 / Level 2`. Putting **`bile` as Level 1** and **`control` as Level 2** guarantees that **positive $\log_2\text{FC}$ = Upregulated in Bile** (matching [08_deseq2_dge.R](../scripts/08_deseq2_dge.R)). If you swap them, all signs flip!
   - **Files have header:** **`Yes`** (Galaxy `featureCounts` tables include a header row).
   - **Output selector:** Enable **`Generate plots for visualizing the analysis results`** (this automatically generates your **PCA plot**, sample-to-sample distance heatmap, dispersion plot, and MA plot in one PDF!) and **`Output normalized counts table`** (needed for `Heatmap2`).
 - **Sanity-Check Benchmark:** Expect **`~1,764` genes tested** and **`~444` significant DEGs** at `padj < 0.05` and `|log2FC| >= 1.0`. Top upregulated genes include DNA repair (`addA`, `recU`) and mevalonate/lipid synthesis (`mvk`, `fni`); top downregulated includes the conjugated bile salt MFS transporter (`T285_RS00300`).
@@ -320,7 +320,7 @@ Even though your class stopped at Volcano/Heatmap, a complete RNA-seq study answ
 ### Extension A: Functional Enrichment (DEG FASTA Extraction → Blast2GO Basic 6.0 / GO & KEGG)
 
 - **Plain-English Goal:** Reading a list of 444 individual genes is overwhelming. Functional enrichment tests whether specific biological processes (e.g., *DNA repair*, *mevalonate biosynthesis*, *bile salt transport*) appear in your Up/Down gene lists far more often than expected by random chance (using Fisher's exact test / hypergeometric test with FDR correction).
-- **The Bacterial ID-Mapping Catch:** Web tools like **ShinyGO 0.85** (mentioned in Lecture 1) work effortlessly for human, mouse, and *E. coli* K-12, but often **do not recognize custom RefSeq locus tags** like `T285_RS04580` for *L. johnsonii* N6.2. That is why the TA posted [filter-fasta-guide.pdf](../references/filter-fasta-guide.pdf): extracting the raw DEG nucleotide sequences as a `.fasta` file lets **Blast2GO Basic 6.0** annotate them directly via `blastx` + GO mapping regardless of organism ID format.
+- **The Bacterial ID-Mapping Catch:** Web tools like **ShinyGO 0.85** (mentioned in Lecture 1) work effortlessly for human, mouse, and *E. coli* K-12, but often **do not recognize custom RefSeq locus tags** like `T285_RS04580` for *L. johnsonii* N6.2. That is why the TA posted `filter-fasta-guide.pdf`: extracting the raw DEG nucleotide sequences as a `.fasta` file lets **Blast2GO Basic 6.0** annotate them directly via `blastx` + GO mapping regardless of organism ID format.
 
 #### TA Guide Audit (`filter-fasta-guide.pdf`) — Validated Against Group 04 (`L. johnsonii` N6.2)
 
@@ -349,7 +349,7 @@ The second half of the TA's PDF prepares the class for Functional Annotation (Le
 
 ### Extension B: Transcriptome Variant Calling (`SAMtools` / `BCFtools` → `VCF` → `IGV`)
 
-From Lecture 2 §3 (p. 25 of [lab-manual.pdf](../references/lab-manual.pdf)), you can reuse the exact same **sorted `.bam` files from `HISAT2` (Stage 4)** to detect SNPs and small insertions/deletions (indels) in expressed genes.
+From Lecture 2 §3 (p. 25 of [lab-manual.pdf](../../references/lab-manual.pdf)), you can reuse the exact same **sorted `.bam` files from `HISAT2` (Stage 4)** to detect SNPs and small insertions/deletions (indels) in expressed genes.
 
 - **Exact Galaxy (`usegalaxy.eu`) Tool Chain:**
   1. **`bcftools mpileup`** (Input: HISAT2 sorted `.bam` + Reference: `genomic.fna` from history) — piles up all aligned reads at every genomic position and calculates genotype likelihoods.

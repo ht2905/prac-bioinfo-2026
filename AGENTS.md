@@ -8,7 +8,7 @@ This repository houses coursework, laboratory exercises, and reports for **BT338
 
 - **Start with 1 example first:** Write flat, minimal, readable scripts (`15–40` lines) or direct commands for a single sample, gene, or structure inside `lectures/lecture-0X/`, `group-project/scripts/`, or `.scratch/` before scaling to full datasets.
 - **Explain the biology & tools:** Explain the biological, statistical, and algorithmic purpose of key flags, thresholds, and intermediate formats (`FASTQ`, `BAM`, `.pir`, `.pqr`, `.dx`, `DESeq2` dispersion/shrunken $\log_2\text{FC}$, `DOPE`/`GA341`, `pLDDT`/`PAE`).
-- **No unprompted CLI ceremony:** Avoid wrapping coursework scripts in `argparse`, `--dry-run`, or multi-preset frameworks unless explicitly asked (simple `@dataclass`/classes for structured records are fine when helpful). Treat existing scripts in `src/` as an optional reference archive.
+- **No unprompted CLI ceremony:** Avoid wrapping coursework scripts in `argparse`, `--dry-run`, or multi-preset frameworks unless explicitly asked (simple `@dataclass`/classes for structured records are fine when helpful).
 
 ## Report Guidelines
 
