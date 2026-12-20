@@ -17,7 +17,7 @@ prac-bioinfo-2026/
 │   └── lab-manual_overview.md
 ├── lectures/                        # Lecture slides, guides, exercises & lab work
 │   ├── lecture-01/                  # Slides, Exercise 1 review, report & screenshots
-│   ├── lecture-02-03/               # Combined Lecture 2 & 3 slides
+│   ├── lecture-02-03/               # Combined Lecture 2 & 3 slides & PyMOL scripts
 │   ├── lecture-04/                  # Slides, prep PDF & CachyOS local setup guide
 │   ├── lecture-05/                  # Lecture 5 slides
 │   └── lecture-06/                  # Slides & individual assignment workflow guide
