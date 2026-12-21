@@ -1,0 +1,154 @@
+// Flat matte Report 2 workflow DAG (opaque white background for Google Docs/Word).
+// Sharp 0 pt corners, neutral hairline boxes, semantic wires.
+// Render: dot -Tsvg report_02_pipeline.dot -o ../../docs/figures/report_02_pipeline.svg
+//         dot -Tpdf report_02_pipeline.dot -o ../../docs/figures/report_02_pipeline.pdf
+//         dot -Tpng report_02_pipeline.dot -o ../../docs/figures/report_02_pipeline.png
+digraph report_02_pipeline {
+  graph [
+    rankdir=TB
+    bgcolor="white"
+    fontname="DejaVu Sans"
+    fontsize=14
+    fontcolor="#1A2024"
+    labelloc="t"
+    label=<<b>Report 2 Pipeline — Group 04 (L. johnsonii N6.2, PRJNA964723)</b><br/><font point-size="10" color="#526068">Wire color &amp; light tint = execution mode · Dashed = optional benchmark</font><br/><font point-size="5"> </font>>
+    pad=0.20
+    nodesep=0.38
+    ranksep=0.48
+    splines=ortho
+    dpi=300
+  ]
+
+  node [
+    shape=box
+    style="filled"
+    fillcolor="#F6F7F9"
+    color="#9CA3AF"
+    penwidth=0.75
+    fontname="DejaVu Sans"
+    fontsize=10
+    fontcolor="#1A2024"
+    margin="0.18,0.11"
+  ]
+
+  edge [
+    fontname="DejaVu Sans"
+    fontsize=8.8
+    penwidth=1.3
+    arrowsize=0.7
+  ]
+
+  r1 [
+    label=<<b>Report 1 Output — Filtered DESeq2 Table</b><br/>111 DEGs (87 Up, 24 Down) · |log2FC| ≥ 2.0, padj &lt; 0.05>
+    fillcolor="#F2F4F6"
+  ]
+
+  subgraph cluster_a {
+    label=<<b>STAGE A — Functional Annotation</b>>
+    labeljust="l"
+    style="dashed"
+    color="#CBD2D9"
+    penwidth=0.75
+    fontcolor="#334155"
+    fontsize=9.5
+    margin=12
+
+    s1 [
+      label=<<b>Step 1  [RUN ONCE — Hoàng · DONE]</b><br/>Galaxy Steps 9a–9d + clean_deg_proteins.py<br/>101 protein_coding DEGs (39,320 aa)>
+      fillcolor="#E8F0F7"
+      color="#2B5B84"
+    ]
+    s2 [
+      label=<<b>Step 2  [RUN ONCE — Hoàng · BLAST DONE]</b><br/>NCBI web blastp vs ClusteredNR (101/101)<br/>→ UniProt ID Mapping → BP / MF / CC (R)>
+      fillcolor="#E8F0F7"
+      color="#2B5B84"
+    ]
+    s3 [
+      label=<<b>Step 3  [SHARED DECISION — LOCKED IN]</b><br/>Up: T285_RS04560 (357 aa, PMK)<br/>Down: T285_RS02655 (441 aa, C1 peptidase)>
+      fillcolor="#FAF1E1"
+      color="#9A6310"
+    ]
+
+    s1 -> s2 [xlabel="101 .faa  " color="#2B5B84" fontcolor="#2B5B84"]
+    s2 -> s3 [xlabel="101/101  " color="#2B5B84" fontcolor="#2B5B84"]
+  }
+
+  subgraph cluster_b {
+    label=<<b>STAGE B — 3D Prediction (Lec 4)</b>>
+    labeljust="l"
+    style="dashed"
+    color="#CBD2D9"
+    penwidth=0.75
+    fontcolor="#334155"
+    fontsize=9.5
+    margin=12
+
+    s4 [
+      label=<<b>Step 4  [SEPARATE — All 4]</b><br/>AlphaFold 3 Server<br/>pLDDT, PAE, pTM / ipTM>
+      fillcolor="#E6F2EE"
+      color="#1B4D47"
+    ]
+    s5 [
+      label=<<b>Step 5  [OPTIONAL · Hoàng]</b><br/>MODELLER + PDBsum<br/>DOPE / GA341 &amp; Ramachandran>
+      fillcolor="#F2ECF7"
+      color="#6B4C8A"
+      style="filled,dashed"
+    ]
+  }
+
+  subgraph cluster_c {
+    label=<<b>STAGE C — PyMOL 3D Analysis (Lec 5)</b>>
+    labeljust="l"
+    style="dashed"
+    color="#CBD2D9"
+    penwidth=0.75
+    fontcolor="#334155"
+    fontsize=9.5
+    margin=12
+
+    s6 [
+      label=<<b>Step 6  [SEPARATE — All 4]</b><br/>PyMOL on Own AF3 Model<br/>SS, Hydrophobicity, APBS, H-bonds>
+      fillcolor="#E6F2EE"
+      color="#1B4D47"
+    ]
+    s7 [
+      label=<<b>Step 7  [OPTIONAL · Hoàng]</b><br/>PyMOL align vs AF3<br/>MODELLER vs AF3 RMSD>
+      fillcolor="#F2ECF7"
+      color="#6B4C8A"
+      style="filled,dashed"
+    ]
+  }
+
+  report [
+    label=<<b>Report2_Group4.pdf</b>  (Due: Dec 22, 2026 · 1:00 PM)<br/>Shared Stage A + 4 AF3/PyMOL runs + optional benchmark>
+    fillcolor="#F2F4F6"
+  ]
+
+  r1 -> s1 [color="#526068"]
+  s3 -> s4 [color="#1B4D47"]
+  s3 -> s5 [color="#6B4C8A" style=dashed]
+
+  s4 -> s6 [color="#1B4D47"]
+  s4 -> s7 [color="#6B4C8A" style=dashed]
+  s5 -> s7 [color="#6B4C8A" style=dashed]
+
+  s6 -> report [color="#1B4D47"]
+  s7 -> report [color="#6B4C8A" style=dashed]
+
+  legend [
+    shape=plain
+    label=<
+      <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="8" CELLPADDING="4">
+        <TR><TD COLSPAN="4"><FONT POINT-SIZE="9" COLOR="#526068"><B>Execution mode (dashed = optional)</B></FONT></TD></TR>
+        <TR>
+          <TD BGCOLOR="#E8F0F7" BORDER="1" COLOR="#2B5B84"><FONT POINT-SIZE="8.5" COLOR="#1A2024"> Run Once — Hoàng </FONT></TD>
+          <TD BGCOLOR="#FAF1E1" BORDER="1" COLOR="#9A6310"><FONT POINT-SIZE="8.5" COLOR="#1A2024"> Shared Decision — All 4 </FONT></TD>
+          <TD BGCOLOR="#E6F2EE" BORDER="1" COLOR="#1B4D47"><FONT POINT-SIZE="8.5" COLOR="#1A2024"> Run Separately — All 4 </FONT></TD>
+          <TD BGCOLOR="#F2ECF7" BORDER="1" COLOR="#6B4C8A" STYLE="DASHED"><FONT POINT-SIZE="8.5" COLOR="#1A2024"> Optional — Hoàng Only </FONT></TD>
+        </TR>
+      </TABLE>
+    >
+  ]
+
+  report -> legend [style=invis]
+}

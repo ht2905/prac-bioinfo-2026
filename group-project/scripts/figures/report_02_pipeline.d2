@@ -1,0 +1,196 @@
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: dagre
+    theme: 0
+    pad: 20
+  }
+}
+
+classes: {
+  input: {
+    style: {
+      fill: "#EEF1F4"
+      stroke: "#4A5568"
+      stroke-width: 1.5
+      font-color: "#1A2024"
+      font-size: 16
+      border-radius: 6
+    }
+  }
+  once: {
+    style: {
+      fill: "#E8F1F8"
+      stroke: "#2B6CB0"
+      stroke-width: 1.6
+      font-color: "#1A2024"
+      font-size: 15
+      border-radius: 6
+    }
+  }
+  shared: {
+    style: {
+      fill: "#FDF3E1"
+      stroke: "#B7791F"
+      stroke-width: 1.6
+      font-color: "#1A2024"
+      font-size: 15
+      border-radius: 6
+    }
+  }
+  separate: {
+    style: {
+      fill: "#E6F4EF"
+      stroke: "#1F7A61"
+      stroke-width: 1.6
+      font-color: "#1A2024"
+      font-size: 15
+      border-radius: 6
+    }
+  }
+  optional_once: {
+    style: {
+      fill: "#F4F0F8"
+      stroke: "#6B46C1"
+      stroke-width: 1.6
+      stroke-dash: 5
+      font-color: "#1A2024"
+      font-size: 15
+      border-radius: 6
+    }
+  }
+  stage: {
+    style: {
+      fill: transparent
+      stroke: "#CBD5E0"
+      stroke-width: 1.3
+      stroke-dash: 4
+      font-color: "#334155"
+      font-size: 15
+      bold: true
+      border-radius: 6
+    }
+  }
+}
+
+title: "Report 2 Pipeline — Group 04 (L. johnsonii N6.2, PRJNA964723)" {
+  near: top-center
+  shape: text
+  style: {
+    font-color: "#1A2024"
+    font-size: 22
+    bold: true
+  }
+}
+
+r1: "Report 1 Output\nFiltered DESeq2 (111 DEGs: 87 Up, 24 Down)\n|log2FC| >= 2.0, padj < 0.05" {
+  class: input
+}
+
+row: {
+  style: {
+    fill: transparent
+    stroke: transparent
+  }
+  direction: right
+
+  stage_a: "STAGE A — Functional Annotation" {
+    class: stage
+    s1: "Step 1  [RUN ONCE — Hoàng · DONE]\nGalaxy 9a–9d + clean_deg_proteins.py\n101 protein_coding DEGs (39,320 aa)" {
+      class: once
+    }
+    s2: "Step 2  [RUN ONCE — Hoàng · BLAST DONE]\nNCBI web blastp vs ClusteredNR (101/101)\n-> UniProt ID Mapping -> BP/MF/CC (R)" {
+      class: once
+    }
+    s3: "Step 3  [SHARED DECISION — LOCKED IN]\nUp: T285_RS04560 (357 aa, PMK)\nDown: T285_RS02655 (441 aa, C1 peptidase)" {
+      class: shared
+    }
+    s1 -> s2: "101 .faa" {
+      style.stroke: "#2B6CB0"
+      style.font-color: "#2B6CB0"
+      style.font-size: 13
+    }
+    s2 -> s3: "101/101 hits" {
+      style.stroke: "#2B6CB0"
+      style.font-color: "#2B6CB0"
+      style.font-size: 13
+    }
+  }
+
+  stage_bc: "STAGES B & C — Structure Prediction & PyMOL" {
+    class: stage
+    s4: "Step 4  [SEPARATE — All 4]\nAlphaFold 3 Server\npLDDT, PAE, pTM / ipTM" {
+      class: separate
+    }
+    s5: "Step 5  [OPTIONAL · Hoàng]\nMODELLER + PDBsum\nDOPE / GA341 & Ramachandran" {
+      class: optional_once
+    }
+    s6: "Step 6  [SEPARATE — All 4]\nPyMOL on Own AF3 Model\nSS, Hydrophobicity, APBS, H-bonds" {
+      class: separate
+    }
+    s7: "Step 7  [OPTIONAL · Hoàng]\nPyMOL align vs AF3\nMODELLER vs AF3 RMSD" {
+      class: optional_once
+    }
+    s4 -> s6: "AF3 model" {
+      style.stroke: "#1F7A61"
+      style.font-color: "#1F7A61"
+      style.font-size: 13
+    }
+    s4 -> s7: "AF3" {
+      style.stroke: "#6B46C1"
+      style.stroke-dash: 5
+      style.font-color: "#6B46C1"
+      style.font-size: 13
+    }
+    s5 -> s7: "MODELLER" {
+      style.stroke: "#6B46C1"
+      style.stroke-dash: 5
+      style.font-color: "#6B46C1"
+      style.font-size: 13
+    }
+  }
+
+  stage_a.s3 -> stage_bc.s4: "all 4" {
+    style.stroke: "#1F7A61"
+    style.font-color: "#1F7A61"
+    style.font-size: 13
+  }
+  stage_a.s3 -> stage_bc.s5: "optional" {
+    style.stroke: "#6B46C1"
+    style.stroke-dash: 5
+    style.font-color: "#6B46C1"
+    style.font-size: 13
+  }
+}
+
+report: "Report2_Group4.pdf  (Due: Dec 22, 2026 · 1:00 PM)\nShared Stage A + 4 AF3/PyMOL runs + optional benchmark" {
+  class: input
+}
+
+legend: "Legend — Execution Mode  (Dashed border = Optional)" {
+  near: bottom-center
+  grid-columns: 4
+  grid-gap: 14
+  style: {
+    fill: transparent
+    stroke: "#CBD5E0"
+    stroke-width: 1.2
+    font-color: "#334155"
+    font-size: 13
+    bold: true
+    border-radius: 6
+  }
+  l1: "Run Once — Hoàng" { class: once }
+  l2: "Shared Decision — All 4" { class: shared }
+  l3: "Run Separately — All 4" { class: separate }
+  l4: "Optional — Hoàng Only" { class: optional_once }
+}
+
+r1 -> row.stage_a.s1: "DEGs" {
+  style.stroke: "#4A5568"
+  style.font-color: "#334155"
+  style.font-size: 13
+}
+row.stage_bc.s6 -> report { style.stroke: "#1F7A61" }
+row.stage_bc.s7 -> report { style.stroke: "#6B46C1"; style.stroke-dash: 5 }
