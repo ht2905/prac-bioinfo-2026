@@ -86,7 +86,7 @@ Generated locally with `MultiQC` ([l06_multiqc_report.html](work/qc/l06_multiqc_
 ## 3. End-to-End Galaxy GUI Pipeline (`usegalaxy.eu`)
 
 > [!IMPORTANT]
-> **Screenshot checklist (for your report):** Save screenshots of (1) Galaxy History with the paired collection & completed tools, (2) MultiQC #1 (raw), (3) MultiQC #2 (post-Trimmomatic), (4) MultiQC #3 (HISAT2 mapping), (5) MultiQC #4 (featureCounts), (6) DESeq2 diagnostic PDF (PCA, dispersion, MA, p-value histogram), (7) Volcano Plot, (8) Filtered DEG table, and (9) your AlphaFold3 + PyMOL figures.
+> **Screenshot checklist (for your report):** Save screenshots of (1) Galaxy History with the paired collection & completed tools ([step-0_galaxy-history-overview.png](screenshots/step-0_galaxy-history-overview.png)), (2) MultiQC #1 (raw), (3) MultiQC #2 (post-Trimmomatic), (4) MultiQC #3 (HISAT2 mapping), (5) MultiQC #4 (featureCounts), (6) DESeq2 diagnostic PDF (PCA, dispersion, MA, p-value histogram), (7) the 4 standardized Step 7 figures in `work/results/figures/`, (8) Filtered DEG / SOS tables, and (9) your AlphaFold3 + PyMOL figures.
 
 ### Step 0 — Create History, Fetch Reads & Reference
 
@@ -115,18 +115,20 @@ Generated locally with `MultiQC` ([l06_multiqc_report.html](work/qc/l06_multiqc_
      - When selecting the reference in HISAT2 (with the **single-page dataset icon**), open the collapsed output and pick its **only element** (it may appear as `<id>: (hidden) Collapse Collection`).
      - If the output is still `fasta.gz` and doesn't appear under HISAT2's single-dataset dropdown, click **pencil icon → Convert → Decompress** (`fasta.gz` → `fasta`).
 
-### Step 1 — Initial QC: `FastQC` → `Flatten collection` → `MultiQC`
+### Step 1 — Initial QC: `Flatten collection` → `FastQC` → `MultiQC`
 
-1. Tool: **FastQC**
-   - **Raw read data from your current history:** select the **Paired** collection from Step 0 (click the folder icon).
-   - Leave all other options at default.
-2. **Critical bug fix (same as Group 04 report §2.2.1):**
+1. **Critical bug fix (flatten *before* FastQC, NOT after):**
    - Tool: **Flatten collection**
-   - **Input Collection:** select FastQC's **`RawData`** collection (output of Step 1.1).
-   - *Why:* Without flattening, Paired FastQC outputs datasets named `forward` and `reverse` for every sample, so MultiQC overwrites them and only shows 2 rows instead of 12!
+   - **Input Collection:** select the raw **Paired** collection from Step 0 (e.g., collection `23`).
+   - **Join collection identifiers using:** `underscore ( _ )`
+   - *Why (problem encountered in Galaxy `MultiQC 1.35+galaxy8`):* Running `FastQC` on a paired collection and flattening *afterward* (as in the original Group 04 report) failed to prevent overwriting: `FastQC` wrote generic `forward` / `reverse` strings into the `Filename` line **inside** each `fastqc_data.txt`, and `MultiQC` reads that internal `Filename` field rather than the outer collection identifier. As a result, both Galaxy raw (`77`) and trimmed (`157`) MultiQC reports collapsed all 12 files into just **2 rows (`forward` and `reverse`)**. Flattening the FASTQ paired collection *first* as a side branch (it does not duplicate disk space) produces unique names (`SRR22578513_forward` … `SRR22578523_reverse`) **before** `FastQC` runs, keeping your original paired collection intact for `Trimmomatic` and `HISAT2`.
+   - *How handled for this report:* The two collapsed Galaxy MultiQC reports (`77` and `157`) were discarded and replaced with complete 12-file local `FastQC` + `MultiQC` reports ([l06_multiqc_report.html](work/qc/l06_multiqc_report.html) for raw reads and `work/qc/trimmed/l06_trimmed_multiqc_report.html` for trimmed reads) run with identical `Trimmomatic 0.41` parameters. Downstream Galaxy `HISAT2`, `featureCounts`, and `DESeq2` were completely unaffected.
+2. Tool: **FastQC**
+   - **Raw read data from your current history:** select the **flattened** 12-file list from Step 1.1.
+   - Leave all other options at default.
 3. Tool: **MultiQC**
-   - **Which tool was used generate logs?:** `FastQC`
-   - **FastQC output:** `Raw data` → select the **flattened** collection from Step 1.2.
+   - **Which tool was used generate logs?:** `FastQC / Falco`
+   - **FastQC output:** `Raw data` → select the `FastQC` **`RawData`** collection directly (no second flatten needed).
    - **Title:** `Lecture 06 — Raw Read QC (PRJNA910221)`
    - Inspect the HTML report: confirm all **12 rows** (6 × R1/R2) appear, Phred scores are high (Q35+), and note any adapter content / duplication / 5' hexamer bias.
 
@@ -145,12 +147,13 @@ Generated locally with `MultiQC` ([l06_multiqc_report.html](work/qc/l06_multiqc_
   4. `Drop reads below a specified length (MINLEN)` — Minimum length: **`36`**
 - **Note the output:** Trimmomatic produces a **`paired`** collection (use this downstream) and an **`unpaired`** collection (ignore).
 
-### Step 3 — Post-Trim QC: `FastQC` → `Flatten collection` → `MultiQC`
+### Step 3 — Post-Trim QC: `Flatten collection` → `FastQC` → `MultiQC`
 
-1. Run **FastQC** on Trimmomatic's **`paired`** output collection.
-2. Run **Flatten collection** on the new **`RawData`** collection.
-3. Run **MultiQC** (`FastQC` → `Raw data` → new flattened collection).
-   - **Sanity check:** Adapter content drops below `0.1%`, sequence length distribution shows a minor warning (expected after trimming), and per-base quality stays high across all 12 files.
+1. Run **Flatten collection** on Trimmomatic's **`paired`** output collection (separator `underscore ( _ )`) — keeps the original paired collection intact for `HISAT2`.
+2. Run **FastQC** on that flattened 12-file list.
+3. Run **MultiQC** (`FastQC / Falco` → `Raw data` → new `RawData` collection, no second flatten needed).
+   - **Sanity check:** All **12 rows** appear, adapter content drops below `0.1%`, sequence length distribution shows a minor warning (expected after trimming), and per-base quality stays high across all 12 files.
+   - **Verified output:** [l06_trimmed_multiqc_report.html](work/qc/trimmed/l06_trimmed_multiqc_report.html) (`98.94–99.35%` both surviving across all 6 pairs; exact single-read parity with Galaxy `Trimmomatic 0.41`). All 12 trimmed files pass `adapter_content` and overall base quality; `per_tile_sequence_quality` flips from `fail` → `pass` on `SRR22578513_1_paired` and `SRR22578514_1_paired`, while remaining `fail` on the three MMC R1 files (`SRR22578521_1`, `SRR22578522_1`, `SRR22578523_1`).
 
 ### Step 4 — Alignment: `HISAT2` → `MultiQC`
 
@@ -164,6 +167,7 @@ Generated locally with `MultiQC` ([l06_multiqc_report.html](work/qc/l06_multiqc_
    - **Which tool was used generate logs?:** `HISAT2`
    - **HISAT2 output:** select the HISAT2 **summary** collection.
    - **Sanity check:** Expect **~98–99% overall alignment rate** across all 6 samples.
+   - **Verified output:** [l06_hisat2_multiqc_report.html](work/align/l06_hisat2_multiqc_report.html) · [stats](work/align/multiqc_hisat2_stats.tabular) (**`99.62–99.77%`** overall alignment across all 6 SRRs).
 
 ### Step 5 — Read Counting: `featureCounts` → `MultiQC`
 
@@ -181,6 +185,7 @@ Generated locally with `MultiQC` ([l06_multiqc_report.html](work/qc/l06_multiqc_
    - **Which tool was used generate logs?:** `featureCounts`
    - **Output of featureCounts:** select the featureCounts **summary** collection.
    - **Sanity check:** Expect **~90–94% Assigned** fragments across all 6 samples (and `4,651` rows in each count table).
+   - **Verified output:** [l06_featurecounts_multiqc_report.html](work/counts/l06_featurecounts_multiqc_report.html) · [stats](work/counts/multiqc_featurecounts_stats.tabular) (**`90.64–93.41%`** assigned, `6.55M–7.88M` fragments).
 
 ### Step 6 — Differential Expression: `DESeq2`
 
@@ -203,9 +208,9 @@ Because `featureCounts` outputs a single 6-element **Counts** collection, split 
      SRR22578514
      SRR22578515
      ```
-2. Run **Filter collection** (*Filter list* / `Filter from collection`) **twice** on your `featureCounts: Counts` collection:
-   - **Run 1 (`mmc`):** supply `srr-mmc.txt` → choose **`Remove if identifiers are absent`** (keeps only the 3 `mmc` count files). Rename the output collection `counts_mmc`.
-   - **Run 2 (`water`):** supply `srr-water.txt` → choose **`Remove if identifiers are absent`** (keeps only the 3 `water` count files). Rename the output collection `counts_water`.
+2. Run **Filter collection** (*Filter list* / `Filter from collection`) on your `featureCounts: Counts` collection:
+   - Supply `srr-mmc.txt` → choose **`Remove if identifiers are absent`**.
+   - Use the **`filtered`** output (`counts_mmc`, the 3 `mmc` count files) for Factor level 1, and the **`discarded`** output (`counts_water`, the 3 `water` count files) for Factor level 2 — single-pass split with zero duplication (matches our actual Galaxy run: `221: filtered` and `225: discarded` in `DESeq2 2.11.40.8+galaxy8`).
 
 *(Alternative: in modern Galaxy versions you can also click the `featureCounts: Counts` collection, tag each element `#mmc` / `#water`, and select those tags directly in `DESeq2` without creating two new collections.)*
 
@@ -220,41 +225,35 @@ Because `featureCounts` outputs a single 6-element **Counts** collection, split 
     - Select the **`counts_water`** collection (or the 3 Water count files: **`SRR22578513`**, **`SRR22578514`**, **`SRR22578515`**)
 - **Files have header?:** **`Yes`**
 - **Choice of Input data:** `Count data (from featureCounts or similar)`
-- **Advanced options:** keep **`lfc_shrinkage_type` = `none`** (default) so `DESeq2` retains all 7 columns (`c3` = `log2FoldChange`, `c6` = `pvalue`, `c7` = `padj`). Enabling `apeglm`/`ashr` drops the Wald `stat` column and shifts `pvalue`/`padj` to `c5`/`c6`, which breaks the `Filter1` and `Volcano Plot` column indices below.
+- **Advanced options:** keep **`lfc_shrinkage_type` = `none`** (default) so `DESeq2` retains all 7 columns (`c3` = `log2FoldChange`, `c6` = `pvalue`, `c7` = `padj`). Enabling `apeglm`/`ashr` drops the Wald `stat` column and shifts `pvalue`/`padj` to `c5`/`c6`, which trips the 7-column assertion in `02_summarize_deseq2.py` (and breaks the optional Galaxy `Volcano Plot` column indices at the end of Step 7).
 - **Output options** (multi-select):
-  - Select **`Output normalized counts table`** (`normCounts`) *(for `Heatmap2`)*
   - Select **`Generate plots for visualizing the analysis results`** (`pdf`) *(produces PCA, sample distance heatmap, dispersion plot, MA plot, p-value histogram)*
+  - *(Optional: `Output normalized counts table` if you ever want to plot custom heatmaps)*
 - **Sanity check:** In the PCA PDF, `water` (3 replicates) and `mmc` (3 replicates) should separate strongly along **PC1**.
+- **Verified output:** [deseq2_plots.pdf](work/results/deseq2_plots.pdf) (split into vector PDFs + 300 DPI PNGs in [work/results/figures/deseq2/](work/results/figures/deseq2/): `deseq2_pca` [`PC1 = 82%`, `PC2 = 8%` — the two lower-PC2 samples `SRR22578514` and `SRR22578523` are the two ~10% deeper libraries], `deseq2_sample_distances`, `deseq2_dispersion`, `deseq2_pvalue_hist`, `deseq2_ma_plot`). Run with Galaxy **`DESeq2 2.11.40.8+galaxy8`**.
 
-### Step 7 — Annotate, Filter & Plot DEGs
+### Step 7 — Annotate, Filter & Plot DEGs (Automated Local Script)
 
-1. **Annotate DESeq2 output with *E. coli* gene symbols** (so plots show `recA`, `sulA`, etc. instead of `b2699`, `b0958`):
-   - Tool: **Annotate DESeq2/DEXSeq output tables**
-   - **Tabular output of DESeq2/DEXSeq:** select the `DESeq2 result file`
-   - **Mode (`mode`):** `degseq` *(for DESeq2 output)*
-   - **Reference annotation in GFF/GTF format:** `MG1655_genomic.gtf`
-   - **GFF feature type:** **`gene`**
-   - **GFF feature attribute:** **`gene_id`** *(matches column 1 of `DESeq2`)*
-   - **Additional GFF attributes:** **`gene`** *(NOT `gene_name` — bacterial RefSeq GTF uses `gene`! Appended as column **`c8`**)*
-2. **Filter significantly differentially expressed genes (copy-paste):**
-   - Tool: **Filter data on any column using simple expressions**
-   - **Filter:** select the **annotated** DESeq2 table (keep **`Number of header lines to skip` = `0`** — Galaxy `DESeq2` output has no header)
-   - **With following condition:**
-     - Strict (|FC| ≥ 4×, matches Group 04 report §2.2.8):
-       ```text
-       c7 < 0.05 and (c3 > 2 or c3 < -2)
-       ```
-     - Standard (|FC| ≥ 2×, if you want more genes in the list):
-       ```text
-       c7 < 0.05 and (c3 > 1 or c3 < -1)
-       ```
-   - *(Note: column `c3` = `log2FoldChange`, `c7` = `padj`. In Galaxy's Filter tool, `"NA"` strings are excluded when numeric comparison runs, or double-check the top rows contain real numbers.)*
-3. **Find Top 10 Up & Top 10 Down:**
-   - Tool: **Sort** on the filtered table by column `3` (`log2FoldChange`), **Numerical sort**:
-     - `Descending` → top 10 rows = **Top 10 Upregulated**
-     - `Ascending` → top 10 rows = **Top 10 Downregulated**
-4. **Check the SOS response genes (Slide 5 #2):**
-   Use **Filter data** or inspect the annotated DESeq2 table directly for these exact IDs (verified in `MG1655_genomic.gtf`):
+**Why Step 7 was moved out of Galaxy:** Performing this stage in the Galaxy GUI requires chaining up to **7 separate, repetitive jobs** (`Annotate DESeq2/DEXSeq`, `Filter1`, `Sort` descending, `Sort` ascending, an SOS-gene filter, `Volcano Plot`, and optional `Heatmap2`). Every link in that chain adds queue wait time, manual clicking, and fragile positional column indexing (`c3`/`c6`/`c7`/`c8`, `header_lines = 0`) that silently breaks if an upstream setting shifts columns. Moving Step 7 into two flat Python scripts ([scripts/02_summarize_deseq2.py](scripts/02_summarize_deseq2.py), also published as a [public GitHub Gist](https://gist.github.com/ht2905/9147167c55dfd7e52ac9503a0f34866b), for annotation/tables and [scripts/figures/plot_deseq2_figures.py](scripts/figures/plot_deseq2_figures.py) for figures) makes the post-`DESeq2` summary faster, fully reproducible, and strictly better for downstream analysis:
+
+- **Two-command automation:** Replaces all chained Galaxy filtering, sorting, and plotting tools in under a second.
+- **Biotype awareness:** Joins `gene_id` against the local RefSeq [genomic.gtf](work/ref/ncbi_dataset/data/GCF_000005845.2/genomic.gtf) to attach both `gene_symbol` and `gene_biotype`, verifying that Top 10 candidates are `protein_coding` (not `ssrA`/`ncRNA`/`pseudogene`) before selecting AlphaFold3 targets.
+- **Built-in invariant checks:** Asserts the expected 7-column schema (`lfc_shrinkage_type = none`), checks `padj` bounds `[0, 1]`, and confirms all 6 SOS genes are present.
+- **Publication-ready plotting:** `plot_deseq2_figures.py` generates 4 standardized vector `.pdf` + 300 DPI `.png` figures (Volcano with custom labels and capped `padj = 0` triangle marker for `asr`, MA expression-level context, diverging SOS vs. repressed lollipop, and magnitude/biotype breakdown).
+- **No `Heatmap2` overhead:** Drops Galaxy `Heatmap2` because Slides 3–5 do not require it and the `DESeq2` PDF from Step 6b already includes a sample-to-sample distance heatmap.
+
+**How to run:** Download the raw **`DESeq2 result file`** from Step 6b to `lectures/lecture-06/work/results/deseq2_results.tsv`, then execute both scripts:
+
+```bash
+uv run python3 lectures/lecture-06/scripts/02_summarize_deseq2.py
+uv run python3 lectures/lecture-06/scripts/figures/plot_deseq2_figures.py
+```
+
+`02_summarize_deseq2.py` prints:
+
+1. Total DEG counts at `padj < 0.05` for both `|log2FC| > 1` (≥ 2×) and `|log2FC| > 2` (≥ 4×).
+2. **Top 10 Upregulated** and **Top 10 Downregulated** tables (with `gene_biotype`; note that unshrunken Top 10 Up hits can have low `baseMean`, and `padj = 0.00e+00` such as `asr` reflects floating-point underflow `< 1e-300`).
+3. The **SOS DNA-damage response** gene table (Slide 5 #2):
 
    | `gene_id` | `gene` Symbol | Role in *E. coli* SOS Response |
    | :--- | :--- | :--- |
@@ -265,57 +264,97 @@ Because `featureCounts` outputs a single 6-element **Counts** collection, split 
    | `b1184` | **`umuC`** | DNA polymerase V subunit (mutagenic repair) |
    | `b1183` | **`umuD`** | DNA polymerase V regulatory subunit |
 
-5. **Volcano Plot:**
-   - Tool: **Volcano Plot**
-   - Input: **annotated** DESeq2 table
-   - FDR (`padj`) column: `7`, P-value column: `6`, Log2FC column: `3`, Labels column: **`8`** (the appended `gene` symbol column)
-   - Significance threshold: **`0.05`**, LogFC threshold: **`1.0`** (or **`2.0`** to match your filter)
-6. **Heatmap (optional bonus, matches Group 04):**
-   - Tool: **Heatmap2** using the normalized counts table from DESeq2, filtered to your top 30–50 DEGs (log-transformed / Z-scored by row).
+**Outputs written:**
+- `work/results/deseq2_annotated.csv` — full annotated table (`4,651` genes) sorted by `padj` *(always join/lookup by `gene_id`, not `gene_symbol`, because `insI2` maps to two insertion-sequence loci: `b4708` and `b1404`)*
+
+**Standardized figures (`work/results/figures/`, vector `.pdf` + 300 DPI `.png`, Okabe-Ito colorblind-safe palette, opaque white canvas):**
+
+All 4 figures are generated by [scripts/figures/plot_deseq2_figures.py](scripts/figures/plot_deseq2_figures.py) with uniform typography (`pub_journal.mplstyle`) so they drop straight into the Quarto PDF report:
+
+1. **Volcano Plot** — [volcano_mmc_vs_water.pdf](work/results/figures/volcano_mmc_vs_water.pdf) / [PNG](work/results/figures/volcano_mmc_vs_water.png)
+   - *What it shows:* Global differential expression (`log2FoldChange` vs. `-log10(padj)`) across `4,598` tested genes (`53` excluded as `NA` `padj`), with cutoffs at `padj < 0.05` and `|log2FC| > 1` (`936` up, `641` down, `3,021` NS). Labels highlight the 6 SOS genes (`recA`, `sulA`, `lexA`, `dinB`, `umuC`, `umuD`) plus the top 4 upregulated (`dgcZ`, `recN`, `tisB`, `cspI`) and top 4 downregulated (`asr`, `cysW`, `ybaT`, `tsuB`) genes by `padj`. `asr` (`padj = 0.0` underflow, `stat = -42.83`) is capped at half the smallest nonzero `padj` and marked with `^`.
+   - *Key takeaway:* Mitomycin C produces a broad, high-significance transcriptional shift dominated by DNA-damage/SOS induction and strong repression of `asr` and sulfur-assimilation genes.
+2. **MA Plot (Expression-Level Context)** — [fig1_ma_expression_bias.pdf](work/results/figures/fig1_ma_expression_bias.pdf) / [PNG](work/results/figures/fig1_ma_expression_bias.png)
+   - *What it shows:* Mean normalized count (`baseMean`, log scale) vs. unshrunken `log2FoldChange`, with a shaded low-count zone (`baseMean < 20`).
+   - *Key takeaway:* Explains why unshrunken Top 10 Up genes (`ompG`, `ydiN`, `baseMean` 7–18) sit in the noisy low-count corner, whereas biologically robust SOS/stress hits (`recA`, `sulA`, `recN`, `tisB`, `asr`, `cysW`) sit cleanly at `baseMean` 10²–10⁵ — guiding rational AlphaFold3 target selection. Also confirms that highly abundant `ssrA` (`baseMean` 1.06M, `log2FC` `+0.05`, `padj` 0.83) and `rnpB` (`baseMean` 173k, `log2FC` `-0.11`, `padj` 0.62) are constant background, not DEGs.
+3. **Diverging Lollipop (Key Cellular Responses)** — [fig2_sos_vs_repressed_responses.pdf](work/results/figures/fig2_sos_vs_repressed_responses.pdf) / [PNG](work/results/figures/fig2_sos_vs_repressed_responses.png)
+   - *What it shows:* Exact `log2FoldChange` values comparing induced **SOS / DNA-damage response** genes (`tisB` `+5.93`, `recN` `+5.51`, `sulA` `+3.75`, `recA` `+3.45`, `umuC` `+2.97`, `umuD` `+2.94`, `dinB` `+2.57`, `lexA` `+2.24`) against strongly repressed **acid-stress (`asr`, `yhiM`), sulfate/cysteine assimilation (`cysP/W/A/U/D/I`, `tsuB`), and uncharacterized `ydgU` (`b4601`, 27 aa peptide)** genes (`-4.13` to `-9.45`).
+   - *Key takeaway:* Directly answers Slide 4 #3 and Slide 5 #2 in one glance — coordinated activation of DNA repair and cell-division arrest alongside shutdown of acid-stress and sulfate-transport operons.
+4. **DEG Magnitude & Biotype Summary (2-Panel)** — [fig3_deg_magnitude_biotype.pdf](work/results/figures/fig3_deg_magnitude_biotype.pdf) / [PNG](work/results/figures/fig3_deg_magnitude_biotype.png)
+   - *What it shows:* **Panel A** splits the `1,577` significant DEGs into fold-change tiers (`2×–4×`, `4×–16×`, `>16×`); **Panel B** breaks them down by RefSeq `gene_biotype`.
+   - *Key takeaway:* Expression changes are **asymmetrically skewed toward strong induction** — moderate changes (`2×–4×`) are balanced (`473` up vs. `501` down), but strong (`4×–16×`: `350` vs. `129`) and extreme (`>16×`: `113` vs. `11`) DEGs are overwhelmingly upregulated. `1,451 / 1,577` (`92.0%`) significant DEGs are `protein_coding` (`pseudogene`: `58`, `tRNA`: `49`, `ncRNA`: `18`, `rRNA`: `1`).
+
+*(Optional Galaxy fallback: if an extra Galaxy Volcano Plot screenshot is ever desired, run `Annotate DESeq2/DEXSeq` with `mode = degseq`, feature `gene`, attribute `gene_id`, additional attribute `gene`, then `Volcano Plot` with FDR `7`, p-value `6`, log2FC `3`, label `8`.)*
 
 ---
 
 ## 4. Downstream 3D Structure Prediction & Visualization (GUI)
 
-### Step 8 — Pick 1 Upregulated + 1 Downregulated Gene & Fetch Sequences
+### Step 8 — Selected Targets (`recA` & `cysP`) & Sequence Retrieval
 
-1. From your **Top 10 Up** and **Top 10 Down** tables, pick **1 upregulated** (e.g., `recA` or `sulA` if in top hits) and **1 downregulated** protein-coding gene.
-   - Prefer **single-chain soluble proteins** of reasonable length (`100–600 aa`) for clean AlphaFold3 models and clear electrostatic surfaces. *(If you pick a protein that functions as an oligomer or nucleoprotein complex in vivo — e.g., `recA` forms ATP/ssDNA-bound helical filaments and `sulA` acts as a dimer/complex with FtsZ — note the monomer assumption in your structural analysis.)*
-2. Search each gene on [UniProt](https://www.uniprot.org/) with query e.g. `gene:recA AND organism_id:83333 AND reviewed:true`:
-   - Confirm **Reviewed (Swiss-Prot)** and organism ***Escherichia coli* (strain K12)** (taxon ID **`83333`**).
-   - Copy the canonical **FASTA** amino acid sequence.
+**Selected pair** (chosen using `baseMean`-aware / `padj`-ranked selection rather than unshrunken Top 10 Up by `log2FC`, where all 10 hits sit at `baseMean` `7.3–18.0`):
 
-### Step 9 — Predict 3D Structures with AlphaFold3
+| Role | Gene | `gene_id` | UniProt (Swiss-Prot) | Length (CDS) | `baseMean` | `log2FC` | `padj` | Product |
+| :--- | :--- | :---: | :---: | ---: | ---: | ---: | ---: | :--- |
+| **Upregulated** | **`recA`** | `b2699` | **`P0A7G6`** | 353 aa | 34,325.7 | **+3.45** | `3.38e-41` | DNA recombination/repair protein RecA |
+| **Downregulated** | **`cysP`** | `b2425` | **`P16700`** | 338 aa | 2,180.6 | **−4.93** | `2.16e-68` | Thiosulfate/sulfate ABC transporter periplasmic binding protein CysP |
 
-1. Open [AlphaFold Server](https://alphafoldserver.com/) and sign in.
-2. Run **2 separate jobs** (1 upregulated protein, 1 downregulated protein; keep monomer unless a cofactor/oligomer is essential and note it).
-3. Download both output `.zip` archives into `lectures/lecture-06/work/structures/`.
-4. Record and analyze all **Slide 5 #4 metrics**:
-   - **Global `pTM`** (from `summary_confidences_0.json`; standard AF3 cutoff `> 0.5` indicates a likely similar overall fold, `> 0.7` conservative working cutoff, `> 0.8` high confidence)
-   - **Mean & range `pLDDT`** (B-factor column of `model_0.cif`: `> 90` very high, `70–90` confident, `50–70` low, `< 50` very low / likely disordered)
-   - **PAE plot** (from the web UI or `full_data_0.json`) — identify rigid domains vs. flexible loops
-   - Compare active-site / binding motifs against UniProt annotations.
+**Selection rationale:**
+- **`recA` (upregulated):** Central SOS DNA-damage sensor/recombinase directly answering Slide 5 #2. Well-characterized soluble fold (~353 aa; central RecA/ATPase domain, Walker A/B motifs, DNA-binding loops L1/L2) that yields high `pLDDT` and a clear positively charged DNA-binding electrostatic surface. *(Document the monomer assumption in Step 9: in vivo, RecA forms ATP/ssDNA-bound helical filaments.)*
+- **`cysP` (downregulated):** **#3 most downregulated** gene overall and a **soluble periplasmic substrate-binding protein** (two-lobe Venus-flytrap fold with a sulfate/thiosulfate-binding cleft). Unlike inner-membrane proteins (`cysW`, `cysU`, `yhiM`, `ybaT`), tiny uncharacterized peptides (`ydgU`, 27 aa), or small partially disordered chaperones (`asr`, 102 aa), `cysP` yields a clean, high-confidence AF3 monomer and interpretable aqueous APBS electrostatics.
 
-### Step 10 — PyMOL GUI Figures (Secondary Structure, Hydrophobicity, Electrostatics)
+**Fetch both canonical FASTA sequences from [UniProt](https://www.uniprot.org/):**
+- `accession:P0A7G6` (or `gene:recA AND organism_id:83333 AND reviewed:true`) — *E. coli* K-12, `353 aa`
+- `accession:P16700` (or `gene:cysP AND organism_id:83333 AND reviewed:true`) — *E. coli* K-12, `338 aa` *(note: check UniProt's Features tab for the N-terminal periplasmic signal peptide; report whether you modeled the full-length precursor or mature chain, as an uncleaved signal peptide typically appears as a low-`pLDDT` N-terminal helix)*
 
-Launch PyMOL from your `sbvs` environment (prepend `QT_QPA_PLATFORM=xcb` if the viewport renders blank on Wayland):
+### Step 9 — Predict 3D Structures with AlphaFold3 (Completed)
 
-```bash
-QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol
-```
+Both monomer jobs were run on [AlphaFold Server](https://alphafoldserver.com/), downloaded to `lectures/lecture-06/work/structures/`, and verified from `summary_confidences_0.json` and `model_0.cif` (Cα B-factor column = `pLDDT`):
 
-Do all three required views on **at least one** of your two AlphaFold3 models (`model_0.cif`):
+| Metric | **`recA` (`P0A7G6`, 353 aa)** | **`cysP` (`P16700`, 338 aa)** |
+| :--- | :---: | :---: |
+| **Directory** | [fold_reca_p0a7g6/](work/structures/fold_reca_p0a7g6/) | [fold_cysp_p16700/](work/structures/fold_cysp_p16700/) |
+| **Screenshots** | [step-9a submit](screenshots/step-9a_af3-submit-reca-p0a7g6.png) · [step-9b result/PAE](screenshots/step-9b_af3-result-reca-p0a7g6.png) | [step-9b result/PAE](screenshots/step-9b_af3-result-cysp-p16700.png) |
+| **Global `pTM` / `ranking_score`** | **`0.88`** / `0.94` | **`0.86`** / `0.89` |
+| **`fraction_disordered` / `has_clash`** | `0.12` / `0.0` | `0.07` / `0.0` |
+| **Mean / Median `pLDDT` (Cα)** | **`87.95`** / `96.05` | **`92.11`** / `97.31` |
+| **`pLDDT` Range (min–max)** | `12.44–98.68` | `37.40–98.91` |
+| **Very high (`> 90`)** | 262 aa (`74.2%`) | 284 aa (`84.0%`) |
+| **Confident (`70–90`)** | 54 aa (`15.3%`) | 30 aa (`8.9%`) |
+| **Low (`50–70`)** | 14 aa (`4.0%`) | 4 aa (`1.2%`) |
+| **Very low (`≤ 50`)** | 23 aa (`6.5%`) | 20 aa (`5.9%`) |
+| **Low-confidence regions (`< 70`)** | `1–4`, `25–26`, `31`, `33–36` (N-term filament arm/linker), `163–164` (loop), `330–353` (acidic C-term tail) | **`1–24` only** (uncleaved N-terminal periplasmic signal peptide) |
 
-1. **Secondary structure:** `S → cartoon`, `C → by ss` (helix/sheet/loop), `bg_color white`, then `File → Export Image As → PNG` (save as `secondary.png`).
-2. **Hydrophobicity:** Load `color_h` (e.g., [lectures/lecture-02-03/scripts/color_h.py](../lecture-02-03/scripts/color_h.py), which uses the **Eisenberg 1984 normalized consensus hydrophobicity scale** — cite this scale in your figure caption), run `color_h`, show `S → surface`, export `hydrophobic.png`.
-3. **Electrostatic potential:** Convert/save `model_0.cif` as `model_0.pdb` (`File → Export Molecule...`), open `Plugin → APBS Electrostatics` → **Run** → red (−5 $k_BT/e$, negative) to blue (+5 $k_BT/e$, positive) surface → export `electrostatic.png`.
-   - Tip: keep the exact same camera angle across all 3 renders (`get_view` → paste `set_view`).
+- **Interpretation & caveats to mention in the report:**
+  - Both cores are high-confidence folds (`pTM > 0.85`, median `pLDDT > 96`).
+  - **`recA`:** Modeled as a monomer; in vivo it assembles into ATP/ssDNA-bound helical filaments (explaining the flexible N-terminal helix and disordered C-terminal regulatory tail).
+  - **`cysP`:** Modeled as the full-length precursor; residues `1–24` correspond to the uncleaved N-terminal periplasmic signal peptide (modeled as a loose low-`pLDDT` orange helical coil in AlphaFold Server's Mol* viewer, assigned as loop/coil by PyMOL DSSP in Figure 5A, and strongly hydrophobic in Figure 5B).
+
+### Step 10 — PyMOL Structural Figures (Completed — Both Proteins)
+
+All three required views (**secondary structure**, **Eisenberg 1984 hydrophobicity** via rank-ordered `color_h.py`, and **APBS electrostatic potential** at `pH 7.4`, `±5 kBT/e`; `pdb2pqr --ff=PARSE --with-ph=7.4`, `lpbe`, `pdie = 2.0`, `sdie = 78.54`, `298.15 K`, default `0 M` ionic strength) were generated reproducibly for **both** proteins at locked camera orientations using headless `PyMOL` + `pdb2pqr` + `apbs`:
+
+- **Scripts:**
+  - [scripts/figures/render_af3_pymol.py](scripts/figures/render_af3_pymol.py) — converts `.cif` → `.pdb`, runs `pdb2pqr --ff=PARSE --with-ph=7.4` + `apbs`, and ray-traces 3 views per protein into `work/results/figures/pymol_raw/`.
+  - [scripts/figures/compose_pymol_panels.py](scripts/figures/compose_pymol_panels.py) — auto-crops margins and composes 3-panel figures with vector legends and colorbars on opaque `#FFFFFF`.
+- **Re-run commands:**
+  ```bash
+  mamba run -n sbvs python3 lectures/lecture-06/scripts/figures/render_af3_pymol.py
+  uv run python3 lectures/lecture-06/scripts/figures/compose_pymol_panels.py
+  ```
+- **Composed figures (`work/results/figures/`, vector `.pdf` + 300 DPI `.png`):**
+  1. **`recA` (`P0A7G6`)** — [fig4_reca_pymol_3views.pdf](work/results/figures/fig4_reca_pymol_3views.pdf) / [PNG](work/results/figures/fig4_reca_pymol_3views.png)
+     - *Key observations:* Classic RecA/ATPase α/β core (blue helices, amber central β-sheet), exposed N-terminal filament arm, strongly acidic overall monomer surface (red patches) with localized basic (blue) patches along the binding groove.
+  2. **`cysP` (`P16700`)** — [fig5_cysp_pymol_3views.pdf](work/results/figures/fig5_cysp_pymol_3views.pdf) / [PNG](work/results/figures/fig5_cysp_pymol_3views.png)
+     - *Key observations:* Compact two-lobe periplasmic binding core with a distinctly hydrophobic projecting N-terminal signal peptide (`1–24`, bright red in Panel B; its blue tip in Panel C reflects the unblocked N-terminus and basic residues, not the binding cleft) and a prominent positively charged (blue) patch at the anion-binding cleft (matching its $\text{SO}_4^{2-} / \text{S}_2\text{O}_3^{2-}$ substrates).
+
+*(For interactive GUI inspection if desired: `QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol`.)*
 
 ---
 
 ## 5. Common Gotchas Checklist
 
-1. **Forgetting `Flatten collection` after FastQC:** MultiQC silently overwrites R1/R2 files and shows only 2 rows instead of 12.
+1. **Flattening *after* FastQC instead of *before*:** In Galaxy `MultiQC 1.35+galaxy8`, running `FastQC` on a paired collection writes generic `forward`/`reverse` into the internal `Filename` field of `fastqc_data.txt`, so flattening *after* `FastQC` still collapses all 12 files into 2 overwritten rows. Always run **Flatten collection** on the FASTQ paired collection *before* `FastQC` (as a side branch).
 2. **Leaving `HISAT2` splicing ON:** Bacteria have no introns — always **Disable spliced alignment**.
 3. **Wrong `featureCounts` feature type (`exon` or `CDS`):** Always use **`gene`** (4,651 rows vs. 216 `exon` rows; avoids losing ~30k non-CDS reads per 200k pairs — mostly `ssrA` tmRNA and `ncRNA`, not rRNA). Note that `DESeq2` will include `ssrA`/`ncRNA` rows alongside protein-coding genes, so inspect whether they dominate your top hits.
 4. **Wrong strandedness (`Unstranded` or `Forward`):** Empirically verified as **`Reverse (RF)`** in HISAT2 and **`Stranded (Reverse)` (`-s 2`)** in `featureCounts` (`92.2%` total `Assigned`, `97.3%` strand specificity).
