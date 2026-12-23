@@ -3,7 +3,7 @@
 Outputs (into group-project/report-02/pymol/):
   - Hoang (all 4 views x 2 proteins = 8 PNGs):
       secondary_structure, hydrophobicity, electrostatics (APBS), polar_contacts
-  - Anh Truc & Y Nhi (4th view x 2 proteins = 4 PNGs):
+  - Anh Truc, Y Nhi & Dong Truc (4th view x 2 proteins = 6 PNGs):
       polar_contacts (aligned to Hoang for identical camera angle)
 
 Run via:
@@ -405,10 +405,10 @@ def main() -> None:
     for tag, cfg in TARGETS.items():
         print(f"\n=== {cfg['label']} ===")
         render_hoang_all_views(tag, cfg["resi_window"])
-        for member in ("anh-truc", "y-nhi"):
+        for member in ("anh-truc", "y-nhi", "dong-truc"):
             render_teammate_polar_contacts(member, tag, cfg["resi_window"])
     RAW_TMP.unlink(missing_ok=True)
-    print("\nAll 12 PyMOL renders complete.")
+    print("\nAll 14 PyMOL renders complete.")
 
 
 if __name__ == "__main__":
