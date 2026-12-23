@@ -46,7 +46,7 @@ Like Report 1, the goal is to show individual execution **only where results can
 | Step | Mode | Who Runs It | Why |
 | :--- | :---: | :--- | :--- |
 | **1. DEG FASTA extraction** (`111` DEGs → **`101` `protein_coding`**) | **Run Once** | Hoàng | **Done (Galaxy Steps 9a–9d + [clean_deg_proteins.py](../report-02/scripts/clean_deg_proteins.py)).** Excluded `3` `tRNA`s and `7` `pseudogene`s (86 internal `.` stops), remapped `T285_RS*`/`WP_*` headers, fixed `11` table-11 start codons to `M` → [degs_101_proteins.faa](../report-02/fasta/degs_101_proteins.faa) (`39,320` aa). |
-| **2. NCBI web `blastp` vs. `ClusteredNR` → GO annotation** *(§2.1)* | **Run Once** | Hoàng | **BLAST done (`RID: JHD73FCD014`, `101 / 101` DEGs matched, median `97.3%` identity, median `E = 0.0`).** Next: map hits via UniProt ID Mapping → BP/MF/CC charts in R. |
+| **2. NCBI web `blastp` vs. `ClusteredNR` → GO annotation** *(§2.1)* | **Run Once** | Hoàng | **Done (`RID: JHD73FCD014`, `101 / 101` DEGs matched, median `97.3%` identity, median `E = 0.0`) + Python GO pipeline (`fetch_uniprot_go.py` → `plot_go_summary.py`; `93/101` RefSeq DEGs matched, `71` with GO).** |
 | **3. Gene(s) of interest selection** | **Shared Decision** | Whole group | **Locked in:** Up = **`T285_RS04560`** (`WP_011162036.1`, phosphomevalonate kinase, `357` aa) + Down = **`T285_RS02655`** (`WP_023599350.1`, C1 family peptidase, `441` aa). |
 | **4. AlphaFold 3 Server** (`alphafoldserver.com`) | **Run Separately** | **All 4 members** | AlphaFold 3 is stochastic (seed/sampling differences) and core to Lecture 4. Each member runs **at least 1 gene** — either (a) **2 members on the shared Up gene + 2 on the shared Down gene** (great for checking `pLDDT`/`PAE`/`pTM` reproducibility!) or (b) each member on a distinct top DEG. |
 | **5. PyMOL on Group 04 AlphaFold 3 model(s)** | **Run Separately** | **All 4 members** | Personal visualization & structural interpretation (secondary structure, hydrophobicity, electrostatics, polar contacts/H-bonds). Each member renders their own AlphaFold 3 output. |
@@ -67,7 +67,7 @@ Blast2GO Basic queries the full NCBI `nr` database over throttled public queues 
 | **R `clusterProfiler` + `enricher()`** (local `ngs` env) | **< 10 sec** | Publication-grade BP/MF/CC barplots & dotplots | Turning BLAST/GO tables into clean report figures | Needs mapped GO terms |
 | **Blast2GO Basic (reduced subset)** | **~10–30 min** | Native Blast2GO UI screenshots + GO summary | **Optional fallback** on the **top 10–20 DEGs** if the TA expects Blast2GO screenshots | Not representative of all `101` proteins — state clearly in Methods |
 
-> **Chosen Step 2 strategy (completed BLAST step):** **NCBI web `blastp` vs. `ClusteredNR`** (`RID: JHD73FCD014`, `Max target seqs = 50`, `E = 1e-5`) matched **`101 / 101` (`100.0%`)** proteins (`median 97.3%` identity, `median E = 0.0`; full `nr` hit CPU limit). The earlier `swissprot` run (`72 / 101` matched, `69` unique UniProt accessions) is retained as a curated GO cross-check. Next: **UniProt ID Mapping** → BP / MF / CC charts in R.
+> **Chosen Step 2 strategy (completed):** **NCBI web `blastp` vs. `ClusteredNR`** (`RID: JHD73FCD014`, `Max target seqs = 50`, `E = 1e-5`) matched **`101 / 101` (`100.0%`)** proteins (`median 97.3%` identity, `median E = 0.0`; full `nr` hit the CPU limit). We used two short Python scripts, [fetch_uniprot_go.py](../report-02/scripts/fetch_uniprot_go.py) and [plot_go_summary.py](../report-02/scripts/plot_go_summary.py) ([GitHub Gist](https://gist.github.com/ht2905/da477d1a84e35e1af25ea06d6f24a4e1)), to fetch RefSeq GO terms from UniProt and plot the BP, MF, and CC bar charts (`go_bp_mf_cc_refseq.png` / `.pdf`).
 
 ---
 
@@ -79,7 +79,7 @@ flowchart TD
 
   subgraph SA["Stage A — Lecture 2-3 Continuation (Run Once, Shared)"]
     FASTA["1. Galaxy Steps 9a-9d + clean_deg_proteins.py<br/>101 protein_coding DEGs (39,320 aa; 3 tRNA + 7 pseudogene dropped)"]
-    B2G["2. NCBI web blastp vs ClusteredNR (DONE: 101/101)<br/>-> UniProt ID Mapping -> BP / MF / CC charts (R)"]
+    B2G["2. NCBI web blastp vs ClusteredNR (DONE: 101/101)<br/>-> fetch_uniprot_go.py + plot_go_summary.py<br/>(BP / MF / CC PNG + PDF)"]
     GO["3. Selected Targets:<br/>Up: T285_RS04560 (357 aa) | Down: T285_RS02655 (441 aa)"]
     FASTA --> B2G --> GO
   end

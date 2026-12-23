@@ -65,7 +65,7 @@ Protein IDs and lengths were verified directly against `group-project/ref/genomi
 
 > [!IMPORTANT]
 > **Screenshot & Deliverable Checklist (for `Report2_Group4.pdf`):**
-> Save (1) **Step 1 Galaxy History** (`usegalaxy.eu`, continuing straight from Report 1's Step 8 `Volcano Plot` / `Heatmap2` history) showing **Steps 9a–9d** (`Filter1` on raw `DESeq2` → `Filter1` on `genomic.gtf` → `Filter GTF by attribute values_list` → `gffread` / `bedtools getfasta`), (2) Step 2 `blastp` summary & R GO charts (**BP / MF / CC**), (3) Step 4 **AlphaFold 3** structure + confidence (`pLDDT`, `PAE`, `pTM`/`ipTM`) screenshots **from all 4 members**, (4) Step 5 **MODELLER** `DOPE`/`GA341` log + **PDBsum** Ramachandran plot & G-factors *(Hoàng, optional)*, (5) Step 6 **PyMOL** 4-view renders (secondary structure, hydrophobicity, APBS electrostatics, polar contacts/H-bonds) **from all 4 members**, and (6) Step 7 **PyMOL `align`** overlay + RMSD readout *(Hoàng, optional)*.
+> Save (1) **Step 1 Galaxy History** (`usegalaxy.eu`, continuing straight from Report 1's Step 8 `Volcano Plot` / `Heatmap2` history) showing **Steps 9a–9d** (`Filter1` on raw `DESeq2` → `Filter1` on `genomic.gtf` → `Filter GTF by attribute values_list` → `gffread` / `bedtools getfasta`), (2) Step 2 `blastp` summary & Python-generated GO chart (**BP / MF / CC**, [go_bp_mf_cc_refseq.png](../report-02/go/go_bp_mf_cc_refseq.png)), (3) Step 4 **AlphaFold 3** structure + confidence (`pLDDT`, `PAE`, `pTM`/`ipTM`) screenshots **from all 4 members**, (4) Step 5 **MODELLER** `DOPE`/`GA341` log + **PDBsum** Ramachandran plot & G-factors *(Hoàng, optional)*, (5) Step 6 **PyMOL** 4-view renders (secondary structure, hydrophobicity, APBS electrostatics, polar contacts/H-bonds) **from all 4 members**, and (6) Step 7 **PyMOL `align`** overlay + RMSD readout *(Hoàng, optional)*.
 
 ---
 
@@ -151,18 +151,24 @@ Continue in the **same Galaxy history** as **Steps 9a → 9d** (matching Report 
 
 **Completed run (`RID: JHD73FCD014`, `2026-12-21`):**
 - **Input:** [degs_101_proteins.faa](../report-02/fasta/degs_101_proteins.faa) (`101` `protein_coding` DEGs, `39,320` aa total — under NCBI's `100,000` aa hard limit).
-- **Database:** **`ClusteredNR (clustered_nr)`** *(full `nr` hit NCBI's CPU usage limit; `swissprot` matched `72 / 101` — kept only as backup reference)*.
+- **Database:** **`ClusteredNR (clustered_nr)`** *(full `nr` hit NCBI's CPU usage limit)*.
 - **Parameters:** `Max target sequences = 50`, `Expect threshold = 1e-5`, `BLOSUM62`, `Word size = 5`.
 - **Saved outputs & screenshots:**
   - Full hit table (`6,113` rows): [degs_vs_ncbi_clustered_nr.csv](../report-02/blast/degs_vs_ncbi_clustered_nr.csv)
   - Best hit per DEG (`101` rows, sorted by lowest `evalue`, tie-break highest `bitscore`): [degs_clustered_nr_top_hits.tsv](../report-02/blast/degs_clustered_nr_top_hits.tsv)
   - Screenshots: [params-01](../report-02/screenshots/step-2_ncbi-blastp-clustered-nr-params-01.png), [params-02](../report-02/screenshots/step-2_ncbi-blastp-clustered-nr-params-02.png), [RS00300](../report-02/screenshots/step-2_ncbi-blastp-clustered-nr-results-rs00300.png), [RS04560](../report-02/screenshots/step-2_ncbi-blastp-clustered-nr-results-rs04560.png), [RS02655](../report-02/screenshots/step-2_ncbi-blastp-clustered-nr-results-rs02655.png)
 - **Verified hit summary:** **`101 / 101` (`100.0%`)** DEGs matched (`0` misses at `E <= 1e-5`); top-hit identity min **`84.4%`**, median **`97.3%`**, max **`100.0%`**; top-hit `E-value` max **`2.96e-19`** (median **`0.0`**).
-  - *Honest Methods note:* `ClusteredNR` includes *L. johnsonii* / close *Lactobacillus* clusters, so top hits are near-identical (~97% median identity). The earlier `swissprot` run ([degs_vs_ncbi_swissprot.csv](../report-02/blast/degs_vs_ncbi_swissprot.csv)) matched `72 / 101` (`71.3%`) and can still provide curated **UniProt accessions** (`top_hit_uniprot_accessions.txt`) for **BP / MF / CC** GO charts alongside `ClusteredNR`.
+  - *Honest Methods note:* `ClusteredNR` includes *L. johnsonii* and close *Lactobacillus* clusters, so top hits are near-identical (~97% median identity).
 
-**Next sub-step — GO Mapping & R charts:**
-1. Upload the unique **`RefSeq Protein`** (`WP_*`) accessions from [degs_clustered_nr_top_hits.tsv](../report-02/blast/degs_clustered_nr_top_hits.tsv) — or the curated `69` UniProt accessions in [top_hit_uniprot_accessions.txt](../report-02/blast/top_hit_uniprot_accessions.txt) — to **[UniProt ID Mapping](https://www.uniprot.org/id-mapping)** (*To:* `UniProtKB`), export **GO (BP / MF / CC)** + **Protein names** as `.tsv`.
-2. Plot **Blast2GO-style BP / MF / CC top-term horizontal barplots** in R (`mamba run -n ngs Rscript ...` with `ggplot2` / `clusterProfiler`). Cross-check any unmapped proteins via `genomic.gtf` `Ontology_term` tags or **[eggNOG-mapper web](http://eggnog-mapper.embl.de/)**.
+**Completed sub-step — GO Mapping & Plotting (Python):**
+Published scripts: [fetch_uniprot_go.py](../report-02/scripts/fetch_uniprot_go.py) and [plot_go_summary.py](../report-02/scripts/plot_go_summary.py) ([GitHub Gist](https://gist.github.com/ht2905/da477d1a84e35e1af25ea06d6f24a4e1)).
+```bash
+uv run python3 group-project/report-02/scripts/fetch_uniprot_go.py
+uv run python3 group-project/report-02/scripts/plot_go_summary.py
+```
+- **UniProt lookup:** `fetch_uniprot_go.py` pulls GO terms for the `101` RefSeq `WP_*` protein IDs from `refseq_protein_accessions.txt` and writes [uniprot_go_refseq.tsv](../report-02/go/uniprot_go_refseq.tsv). It matched **`93/101`** proteins (**`71`** with at least one GO term: `BP = 43`, `MF = 68`, `CC = 51`), while `8` had no UniProt entry.
+- **GO summary chart:** `plot_go_summary.py` plots the top 10 BP, MF, and CC terms as horizontal bar charts and hides one misleading Cellular Component label (*outer membrane-bounded periplasmic space*, `GO:0030288`, on `WP_023599601.1`) without changing the raw table, because *L. johnsonii* is Gram-positive.
+  - Outputs: [go_bp_mf_cc_refseq.png](../report-02/go/go_bp_mf_cc_refseq.png) and [go_bp_mf_cc_refseq.pdf](../report-02/go/go_bp_mf_cc_refseq.pdf).
 
 ---
 
@@ -270,7 +276,6 @@ Open your own `model_0.cif` from Step 4, set `bg_color white`, pick one clear or
 
 1. **Mixing up raw Galaxy `DESeq2` vs. local `group-04_deseq2_significant.tsv` columns/headers:** Raw Galaxy `DESeq2` has **0 headers** (`c3` = `log2FC`, `c7` = `padj`), whereas the local exported TSV has **1 header row** (`c7` = `log2FC`, `c11` = `padj`, `444` data rows). Filter explicitly to `|log2FC| >= 2.0` and `padj < 0.05` to get the exact **`111` DEGs** (`87` Up, `24` Down).
 2. **Expecting `111` sequences in your CDS/protein FASTA (or forgetting `-s` / `fasta` datatype / `-U`):** Of the `111` DEGs, **`108` have `CDS` rows** (`101` `protein_coding`, `7` `pseudogene`; `3` `tRNA`s excluded). In `gffread`, switch **Reference Genome** to **`From your history`** (fix `genomic.fna` from `tabular` → `fasta` if missing!) and **never check `-U`** (bacteria are single-exon). If using `bedtools getfasta`, **always enable `Force strandedness (-s) = Yes`**.
-3. **Forgetting to mention Swiss-Prot vs. `nr`:** Local `blastp` against Swiss-Prot is fast and curated, so lower hit rates on uncharacterized *L. johnsonii* proteins are expected — state this honestly instead of presenting missing hits as biology.
-4. **Picking `addA` (`1,203 aa`) as a quick benchmark:** It is the #1 hit by `padj`, but 3–6× larger than `T285_RS04560` (`356 aa`), `recU` (`202 aa`), `T285_RS01215` (`340 aa`), or `T285_RS02655` (`440 aa`). Prefer the compact soluble enzymes for cleaner runs.
-5. **Blank PyMOL viewport on Wayland:** Launch with `QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol`.
-6. **Inconsistent PyMOL views or APBS color scales:** Reuse the exact `get_view`/`set_view` matrix across all 4 renders and keep APBS fixed at **`[-10, 0, +10]` $k_BT/e$** across all group members.
+3. **Picking `addA` (`1,203 aa`) as a quick benchmark:** It is the #1 hit by `padj`, but 3–6× larger than `T285_RS04560` (`356 aa`), `recU` (`202 aa`), `T285_RS01215` (`340 aa`), or `T285_RS02655` (`440 aa`). Prefer the compact soluble enzymes for cleaner runs.
+4. **Blank PyMOL viewport on Wayland:** Launch with `QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol`.
+5. **Inconsistent PyMOL views or APBS color scales:** Reuse the exact `get_view`/`set_view` matrix across all 4 renders and keep APBS fixed at **`[-10, 0, +10]` $k_BT/e$** across all group members.
