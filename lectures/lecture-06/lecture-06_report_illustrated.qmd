@@ -1,0 +1,382 @@
+---
+title: "How *Escherichia coli* K-12 MG1655 Responds to Mitomycin C: RNA-seq and Protein Structure Report"
+subtitle: "BT338IU — Practice in Bioinformatics (Lecture 06, Illustrated Version)"
+date: "2026-12-22"
+author:
+  - name: "Tran Quoc Hoang"
+    email: "contact@hoangqtran.com"
+    affiliations:
+      - id: iu
+        department: "School of Biotechnology"
+        name: "International University, VNU-HCM"
+        city: "Ho Chi Minh City"
+        country: "Vietnam"
+notice: "Individual Report — BT338IU Practice in Bioinformatics (Instructor: Dr. Tran Minh Nhựt) | Student ID: BTBTWE24036"
+bibliography: references.bib
+csl: natbib.csl
+keywords:
+  - RNA-seq
+  - Mitomycin C
+  - Escherichia coli K-12 MG1655
+  - SOS response
+  - DESeq2
+  - AlphaFold 3
+  - PyMOL
+abstract: |
+  Mitomycin C (MMC) damages bacterial DNA by forming crosslinks between the two strands. Using published RNA-seq data from *Escherichia coli* K-12 MG1655 (BioProject PRJNA910221, GEO GSE220559), I compared three MMC-treated cultures (SRR22578521–SRR22578523) against three water controls (SRR22578513–SRR22578515). Trimming, alignment with HISAT2 (99.62–99.77% mapped), and gene counting with featureCounts (90.64–93.41% assigned) were all run on usegalaxy.eu, followed by differential expression testing with DESeq2. Out of 4,598 tested genes, 1,577 changed significantly by at least two-fold (936 up, 641 down). DNA repair and SOS response genes drove the strongest rise: all six standard markers (*recA*, *lexA*, *sulA*, *dinB*, *umuC*, and *umuD*) increased between 4.7- and 13.4-fold. Genes linked to acid stress (*asr*, *gadA*, *yhiM*) and sulfur uptake (*cysP*, *cysW*, *cysA*, *tsuB*) dropped sharply. I then modeled one upregulated protein (RecA, UniProt P0A7G6) and one downregulated protein (CysP, UniProt P16700) in AlphaFold 3 and visualized their fold, surface hydrophobicity, and electrical charge in PyMOL.
+format:
+  arxiv-typst:
+    papersize: a4
+    section-numbering: "1.1"
+    toc: false
+    include-in-header:
+      - text: |
+          #show table.cell: set par(justify: false)
+          #show table: set text(size: 8.2pt)
+---
+
+# Introduction and Questions
+
+In Lecture 06, we analyzed RNA-seq data from *Escherichia coli* K-12 MG1655 exposed to nine different antibiotics [@bie2023comparative]. Each student picked one drug and its matching control, ran the full workflow in Galaxy, tested for differentially expressed genes, and built 3D models of two proteins with AlphaFold 3 and PyMOL.
+
+**What is the case?** I looked at *E. coli* K-12 MG1655 treated with mitomycin C (MMC). MMC binds covalently across opposite DNA strands, stalls replication, and causes double-strand breaks.
+
+**What is being compared?** Three biological replicates grown with MMC (SRR22578521, SRR22578522, and SRR22578523) were compared against three replicates given plain water (SRR22578513, SRR22578514, and SRR22578515). Water is the right control because MMC was dissolved in water, not ethanol.
+
+**How does MMC change gene expression?** Because MMC damages DNA directly, I wanted to see whether the classic SOS DNA-repair system turned on, and what other stress or metabolic pathways shifted at the same time. Before running all six samples on Galaxy, I checked the main tool settings on a small slice of 200,000 read pairs from SRR22578513.
+
+{{< pagebreak >}}
+
+# Step-by-Step Galaxy Workflow
+
+## Data Import and Reference Setup
+
+All six datasets are paired-end Illumina HiSeq 2500 reads (2 × 150 bp, 7.03–8.39 million read pairs per sample, 5.86 GB total). I imported them into a Galaxy history called L06_Ecoli_MMC_vs_Water (@fig-history) using Faster Download and Extract Reads in FASTQ, which put all six pairs into one collection (@tbl-samples).
+
+| SRR Accession | GEO Sample | Condition | Rep | Raw Pairs | Raw %GC | Trimmed Pairs | Align. Rate | Assigned Frags (%) |
+| :--- | :--- | :--- | :---: | ---: | :---: | ---: | :---: | ---: |
+| SRR22578513 | GSM6806892 | water | 3 | 7,416,478 | 51–52% | 7,360,656 | 99.63% | 6.91M (92.21%) |
+| SRR22578514 | GSM6806891 | water | 2 | 8,264,965 | 52% | 8,203,050 | 99.62% | 7.73M (92.62%) |
+| SRR22578515 | GSM6806890 | water | 1 | 7,026,050 | 52% | 6,951,761 | 99.63% | 6.55M (92.57%) |
+| SRR22578521 | GSM6806883 | mmc | 3 | 7,589,886 | 51% | 7,538,299 | 99.68% | 7.01M (91.67%) |
+| SRR22578522 | GSM6806882 | mmc | 2 | 7,630,376 | 51% | 7,569,916 | 99.67% | 6.96M (90.64%) |
+| SRR22578523 | GSM6806881 | mmc | 1 | 8,393,472 | 51% | 8,339,182 | 99.77% | 7.88M (93.41%) |
+
+: Overview of the six PRJNA910221 RNA-seq libraries from raw reads through alignment and gene counting. {#tbl-samples tbl-colwidths="[15,14,10,5,12,8,12,9,15]"}
+
+The *E. coli* K-12 MG1655 reference genome (GCF_000005845.2, ASM584v2) and its gene annotation file (genomic.gtf) came from NCBI Datasets Genomes. That tool outputs each file inside a one-item collection, so I ran Collapse Collection on both before passing them to HISAT2 and featureCounts (@fig-step0). I kept genomic.gtf because it uses clean gene tags that featureCounts expects.
+
+::: {#fig-history layout-ncol=4}
+
+![Datasets 201–228 (top).](screenshots/step-0_galaxy-history-overview.png)
+
+![Datasets 160–201.](screenshots/step-0_galaxy-history-part-02.png)
+
+![Datasets 40–159.](screenshots/step-0_galaxy-history-part-03.png)
+
+![Datasets 22–93 (bottom).](screenshots/step-0_galaxy-history-part-04.png)
+
+Complete green Galaxy history (L06_Ecoli_MMC_vs_Water) from dataset 22 (`srr-list.txt`) through dataset 228 (DESeq2 normalized counts). Panels run top-to-bottom as Galaxy displays them, with small overlap between strips.
+:::
+
+::: {#fig-step0 layout-ncol=2}
+
+![List of the six SRR accessions uploaded to Galaxy.](screenshots/step-0a_srr-list-txt.png)
+
+![Downloading paired reads with fasterq-dump.](screenshots/step-0a_fasterq-dump-srr-list.png)
+
+![Fetching the *E. coli* MG1655 genome and GTF from NCBI.](screenshots/step-0b_ncbi-datasets-mg1655.png)
+
+![Flattening one-item reference collections with Collapse Collection.](screenshots/step-0c_collapse-collection-mg1655.png)
+
+Galaxy setup steps for importing the six RNA-seq runs and the *E. coli* K-12 MG1655 reference files.
+:::
+
+## Raw Quality Control and Read Trimming
+
+Before trimming, I ran FastQC on the paired read collection, flattened the FastQC outputs, and combined them with MultiQC (@fig-step1-a and @fig-step1-b). One Galaxy quirk showed up here: when FastQC runs directly on a paired collection and Flatten collection happens afterward, FastQC labels every internal file report simply "forward" or "reverse." MultiQC reads those internal labels, so both Galaxy MultiQC reports merged 12 files into just 2 rows. To get readable full reports, I rebuilt the 12-file raw and trimmed MultiQC summaries locally with the same FastQC and Trimmomatic 0.41 settings. The actual alignment, counting, and differential expression steps in Galaxy used the original paired reads and were not affected.
+
+::: {#fig-step1-a layout-ncol=3}
+
+![FastQC parameters (part 1).](screenshots/step-1a_fastqc-params-01.png)
+
+![FastQC parameters (part 2).](screenshots/step-1a_fastqc-params-02.png)
+
+![Flattening FastQC output.](screenshots/step-1b_flatten-collection-fastqc.png)
+
+Raw FastQC run on the paired read collection before MultiQC.
+:::
+
+::: {#fig-step1-b layout-ncol=2}
+
+![MultiQC raw setup (part 1).](screenshots/step-1c_multiqc-raw-params-01.png)
+
+![MultiQC raw setup (part 2).](screenshots/step-1c_multiqc-raw-params-02.png)
+
+MultiQC settings used to summarize raw FastQC reports.
+:::
+
+I trimmed adapters and low-quality ends using Trimmomatic 0.41 with TruSeq3-PE-2 adapters (detected on a local test slice with fastp), removing leading and trailing bases below quality 3, cutting when a 4-base window averaged below 15, and dropping reads shorter than 36 bp (@fig-step2).
+
+::: {#fig-step2 layout-ncol=2}
+
+![Trimmomatic paired collection input and adapter file.](screenshots/step-2_trimmomatic-params-01.png)
+
+![Initial adapter clipping settings.](screenshots/step-2_trimmomatic-params-02.png)
+
+![Sliding-window and end-trimming steps.](screenshots/step-2_trimmomatic-params-03.png)
+
+![Minimum read length cutoff (36 bp).](screenshots/step-2_trimmomatic-params-04.png)
+
+Trimmomatic 0.41 parameters applied to all six paired-end libraries.
+:::
+
+After trimming, I ran FastQC and MultiQC a second time to verify that adapters were gone and read quality stayed high (@fig-step3-a and @fig-step3-b).
+
+::: {#fig-step3-a layout-ncol=3}
+
+![Post-trim FastQC (part 1).](screenshots/step-3a_fastqc-trimmed-params-01.png)
+
+![Post-trim FastQC (part 2).](screenshots/step-3a_fastqc-trimmed-params-02.png)
+
+![Flattening trimmed FastQC output.](screenshots/step-3b_flatten-collection-fastqc-trimmed.png)
+
+Post-trim FastQC settings on the paired surviving reads.
+:::
+
+::: {#fig-step3-b layout-ncol=2}
+
+![MultiQC trimmed setup (part 1).](screenshots/step-3c_multiqc-trimmed-params-01.png)
+
+![MultiQC trimmed setup (part 2).](screenshots/step-3c_multiqc-trimmed-params-02.png)
+
+MultiQC settings for post-trim quality reports.
+:::
+
+## Alignment and Gene Counting
+
+Next, I mapped only the surviving paired reads to the *E. coli* genome using HISAT2 [@kim2019hisat2] (@fig-step4). Two bacteria-specific settings mattered most. First, I turned off spliced alignment because *E. coli* genes do not have introns; leaving splicing on can create false gaps across repeats. Second, I set library strandedness to Reverse (RF) after checking all three options on 200,000 test pairs: 92.2% of reads assigned in reverse orientation compared with only 2.6% forward. I then summarized the alignment logs with MultiQC (@fig-step4-mqc).
+
+::: {#fig-step4 layout-ncol=3}
+
+![HISAT2 reference genome and strand setting.](screenshots/step-4a_hisat2-params-01.png)
+
+![HISAT2 paired-end input options.](screenshots/step-4a_hisat2-params-02.png)
+
+![HISAT2 alignment summary output.](screenshots/step-4a_hisat2-params-03.png)
+
+![HISAT2 scoring and penalty defaults.](screenshots/step-4a_hisat2-params-04.png)
+
+![HISAT2 splicing disabled.](screenshots/step-4a_hisat2-params-05.png)
+
+![HISAT2 output format options.](screenshots/step-4a_hisat2-params-06.png)
+
+HISAT2 alignment settings configured for an intronless, reverse-stranded bacterial RNA-seq library.
+:::
+
+![MultiQC setup for aggregating HISAT2 alignment statistics across the six runs.](screenshots/step-4b_multiqc-hisat2-params.png){#fig-step4-mqc width=72%}
+
+To count reads per gene, I ran featureCounts [@liao2014featurecounts] in paired-end fragment mode, counting only properly aligned, non-chimeric pairs with reverse strandedness (-s 2) (@fig-step5). On the GTF file, I counted whole gene features (4,651 rows) grouped by gene_id instead of exon (only 216 rows, which misses over 95% of bacterial genes) or CDS (which drops non-coding RNAs). I also collected the featureCounts logs in MultiQC.
+
+::: {#fig-step5 layout-ncol=2}
+
+![featureCounts input BAMs and GTF file.](screenshots/step-5a_featurecounts-params-01.png)
+
+![Strand and paired-end fragment settings.](screenshots/step-5a_featurecounts-params-02.png)
+
+![Feature type and gene identifier options.](screenshots/step-5a_featurecounts-params-03.png)
+
+![MultiQC summary of featureCounts reports.](screenshots/step-5b_multiqc-featurecounts-params.png)
+
+featureCounts parameters and corresponding MultiQC summary step.
+:::
+
+## Splitting Counts and Running DESeq2
+
+Because featureCounts outputs all six samples inside one collection, I split them in one pass with Filter collection using a three-line list of MMC accessions (@fig-step6a). The kept output (3 MMC runs, dataset 221) went into Factor level 1 (mmc), and the discarded output (3 water runs, dataset 225) went into Factor level 2 (water) in DESeq2 (version 2.11.40.8+galaxy8) [@love2014deseq2] (@fig-step6b). Putting mmc first means positive log2 fold changes represent genes turned up by the drug.
+
+![Splitting the six-sample count collection into MMC (filtered) and water (discarded) groups.](screenshots/step-6a_filter-collection-counts.png){#fig-step6a width=72%}
+
+::: {#fig-step6b layout-ncol=2}
+
+![DESeq2 factor level setup (mmc vs. water).](screenshots/step-6b_deseq2-params-01.png)
+
+![Count file input format options.](screenshots/step-6b_deseq2-params-02.png)
+
+![Shrinkage left at none to keep all seven columns.](screenshots/step-6b_deseq2-params-03.png)
+
+![Diagnostic plot and table output choices.](screenshots/step-6b_deseq2-params-04.png)
+
+DESeq2 setup comparing mitomycin C against water controls in Galaxy.
+:::
+
+I left fold-change shrinkage turned off so DESeq2 kept all seven output columns, including the Wald test statistic. To avoid chaining seven separate Galaxy jobs to annotate, sort, and filter the table, I downloaded the raw DESeq2 output and ran a short Python script (`02_summarize_deseq2.py`, available on [GitHub Gist](https://gist.github.com/ht2905/9147167c55dfd7e52ac9503a0f34866b) for auditing) locally. It joins each gene_id (not gene name, since RefSeq assigns the name *insI2* to two separate loci) to genomic.gtf to recover gene symbols and biotypes, checks that adjusted *p*-values lie between 0 and 1, and prints summary tables.
+
+## Picking Targets and Running AlphaFold 3
+
+After checking the differentially expressed genes, I downloaded full-length protein sequences for *recA* (UniProt P0A7G6, 353 amino acids) and *cysP* (UniProt P16700, 338 amino acids) (@fig-uniprot). Both were submitted as single-chain monomers to AlphaFold Server (AlphaFold 3) [@abramson2024alphafold3] (@fig-af3-submit).
+
+::: {#fig-uniprot layout-ncol=2}
+
+![UniProt entry P0A7G6 for upregulated RecA.](screenshots/step-8_uniprot-reca-p0a7g6.png)
+
+![UniProt entry P16700 for downregulated CysP.](screenshots/step-8_uniprot-cysp-p16700.png)
+
+UniProt reference entries used to retrieve canonical amino acid sequences.
+:::
+
+![AlphaFold Server submission screen for RecA (P0A7G6, 353 aa).](screenshots/step-9a_af3-submit-reca-p0a7g6.png){#fig-af3-submit width=72%}
+
+Both predicted structures were rendered in PyMOL from identical camera angles across three views: secondary structure (helices, sheets, and loops), surface hydrophobicity using the Eisenberg scale [@eisenberg1984analysis] via color_h.py, and electrostatic surface potential at pH 7.4 calculated with PDB2PQR and APBS [@jurrus2018apbs] (default 0 M salt, scaled from −5 to +5 $k_B T / e$).
+
+# Results and Discussion
+
+## Read Quality, Mapping, and Gene Counts
+
+Raw read quality was consistent across all 12 FASTQ files (150 bp, 51–52% GC, right around the ~50.8% GC content of *E. coli*). Every file passed per-base quality, overall score distribution, N content, and adapter checks (@fig-mqc-status and @fig-mqc-fastqc). Three normal bacterial RNA-seq flags appeared: high duplication (16.3–21.5% unique reads), base-content bias at the start of reads from random priming, and overrepresented sequences from abundant non-coding RNAs that stayed behind after rRNA depletion (18 of the top 20 matched *ssrA*, and 2 matched *rnpB*).
+
+Trimmomatic kept 98.94–99.35% of read pairs across all six runs, with average lengths between 148.9 and 149.6 bp. Mean Phred scores stayed between 34.9 and 36.7 across every read position after trimming, and raw Illumina universal adapter content (at most 1.43% before trimming) dropped out completely (@fig-mqc-fastqc). Per-tile quality improved from fail to pass on SRR22578513 and SRR22578514 forward reads, while staying flagged on the three MMC forward reads (SRR22578521–SRR22578523) (@fig-mqc-status). Because overall quality stayed high and mapping topped 99.6%, those small tile defects did not warrant dropping reads.
+
+![FastQC module status checks extracted from the raw and trimmed 12-file MultiQC reports. Black outlines in panel B mark the two forward-read files (SRR22578513_1 and SRR22578514_1) whose per-tile quality changed from fail to pass after trimming. Sequence length drops from pass to warn as expected once Trimmomatic trims ends.](work/results/figures/multiqc_status_raw_vs_trimmed.pdf){#fig-mqc-status width=98%}
+
+![Selected FastQC curves extracted from the MultiQC reports: (A) trimmed mean per-base Phred score (all 12 files stay between 34.9 and 36.7), (B) raw Illumina universal adapter content before trimming (peak 1.43%, well below the 5% warning line), (C) trimmed per-sequence GC content centered near the ~50.8% *E. coli* K-12 reference, and (D) trimmed sequence duplication levels.](work/results/figures/multiqc_fastqc_qc.pdf){#fig-mqc-fastqc width=95%}
+
+HISAT2 mapped 99.62–99.77% of trimmed pairs overall (97.77–98.68% uniquely as proper pairs; @tbl-samples and @fig-mqc-align A), and featureCounts assigned 90.64–93.41% of fragments (6.55–7.88 million per sample) to the 4,651 gene rows (@fig-mqc-align B). None of the six samples stood out as an outlier.
+
+![Alignment and gene-counting summaries extracted from the HISAT2 and featureCounts MultiQC reports across all six samples: (A) HISAT2 paired-end alignment categories as percentages of read pairs, and (B) featureCounts fragment assignment categories. Unassigned fragments are mostly ambiguous overlaps, intergenic regions (no features), or multi-mapping reads.](work/results/figures/multiqc_align_and_counts.pdf){#fig-mqc-align width=98%}
+
+## DESeq2 Diagnostic Plots
+
+On the PCA plot (@fig-deseq-diag), PC1 separated MMC from water cleanly and explained 82% of the variance. PC2 explained 8%; the two lower samples (SRR22578514 and SRR22578523) are simply the two deepest libraries (7.73M and 7.88M assigned fragments compared with 6.55–7.01M for the other four). The sample-distance heatmap confirmed tight grouping inside each condition.
+
+The raw *p*-value histogram rose steeply near zero (~2,300 genes) over a flat background from 0.2 to 1.0 (@fig-pval), matching what we expect when a treatment shifts many genes. Out of 4,651 genes in the annotation, 4,598 were tested and 53 had missing *p*-values (44 had zero counts in every sample).
+
+::: {#fig-deseq-diag layout-ncol=2}
+
+![Sample PCA (PC1 82%, PC2 8%). Water samples sit left; MMC samples sit right.](work/results/figures/deseq2/deseq2_pca.png)
+
+![Sample-to-sample distance heatmap.](work/results/figures/deseq2/deseq2_sample_distances.png)
+
+DESeq2 sample-level diagnostic plots exported from Galaxy.
+:::
+
+![Raw *p*-value histogram for MMC versus water.](work/results/figures/deseq2/deseq2_pvalue_hist.png){#fig-pval width=46%}
+
+## Overall Gene Expression Changes
+
+At an adjusted *p*-value below 0.05, 2,440 genes changed by any amount (1,281 up, 1,159 down). Adding a two-fold cutoff (|log2FC| > 1) left **1,577 differentially expressed genes**: **936 upregulated** and **641 downregulated**, with 3,021 unchanged (@fig-volcano). Tightening to a four-fold cutoff (|log2FC| > 2) left 603 genes (463 up, 140 down).
+
+![Volcano plot across 4,598 tested genes (cutoffs: adjusted *p* < 0.05, |log2FC| > 1). The triangle marks *asr*, whose adjusted *p*-value underflowed to zero in floating-point arithmetic and is plotted above the next smallest gene (*cysW*, $7.05 \times 10^{-119}$).](work/results/figures/volcano_mmc_vs_water.pdf){#fig-volcano width=84%}
+
+The MA plot (@fig-ma) checks two common pitfalls. First, the two abundant non-coding RNAs flagged by FastQC did not change between groups: *ssrA* (mean count 1,061,711; log2FC +0.05; adjusted *p* = 0.833) and *rnpB* (mean count 172,747; log2FC −0.11; adjusted *p* = 0.622). Second, unshrunken fold changes swing wildly at very low read counts (mean count below 20). Every single gene in the Top 10 upregulated list sorted strictly by fold change (*ompG* down to *matA*) had a mean count between 7.3 and 18.0, whereas the Top 10 sorted by adjusted *p*-value all sat between 629 and 34,326.
+
+![MA plot of mean normalized counts against unshrunken log2 fold change. The shaded left zone (mean count < 20) holds noisy low-count outliers such as *ompG* and *ydiN*. Abundant ncRNAs *ssrA* and *rnpB* stay close to zero.](work/results/figures/fig1_ma_expression_bias.pdf){#fig-ma width=84%}
+
+Breaking the 1,577 changed genes down by size shows a clear tilt toward strong activation (@fig-biotype). Moderate changes (2× to 4×) were roughly even (473 up vs. 501 down), while larger changes leaned heavily up (4× to 16×: 350 vs. 129; above 16×: 113 vs. 11). Most changed genes coded for proteins (1,451 of 1,577, or 92.0%), with smaller groups of pseudogenes (58), tRNAs (49), ncRNAs (18), and one rRNA.
+
+![Breakdown of the 1,577 changed genes by (A) fold-change tier and direction, and (B) gene biotype.](work/results/figures/fig3_deg_magnitude_biotype.pdf){#fig-biotype width=90%}
+
+## Top 10 Upregulated and Downregulated Genes
+
+Ranking by adjusted *p*-value (breaking ties by fold change) avoids noisy low-count genes and surfaces well-measured protein-coding genes in both directions (@tbl-top-up and @tbl-top-down).
+
+| Rank | Gene ID | Symbol | Mean Count | log2FC | Wald stat | *p*-value | Adjusted *p* |
+| :---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| 1 | b1535 | *dgcZ* | 1,792.5 | +4.30 | +21.26 | 2.56e-100 | 2.35e-97 |
+| 2 | b2616 | *recN* | 8,453.5 | +5.51 | +19.18 | 5.15e-82 | 3.95e-79 |
+| 3 | b4618 | *tisB* | 28,999.5 | +5.93 | +19.16 | 7.90e-82 | 5.19e-79 |
+| 4 | b1552 | *cspI* | 5,032.0 | +3.60 | +17.36 | 1.67e-67 | 5.12e-65 |
+| 5 | b4613 | *dinQ* | 2,334.5 | +3.20 | +16.03 | 8.09e-58 | 2.07e-55 |
+| 6 | b3051 | *yqiK* | 629.0 | +3.29 | +15.51 | 2.79e-54 | 6.11e-52 |
+| 7 | b1846 | *yebE* | 1,204.5 | +2.88 | +14.86 | 5.78e-50 | 9.84e-48 |
+| 8 | b1848 | *yebG* | 4,324.9 | +3.02 | +14.63 | 1.74e-48 | 2.75e-46 |
+| 9 | b4724 | *ynfQ* | 785.6 | +3.21 | +13.99 | 1.72e-44 | 2.39e-42 |
+| 10 | b2699 | *recA* | 34,325.7 | +3.45 | +13.80 | 2.65e-43 | 3.38e-41 |
+
+: Top 10 upregulated genes (adjusted *p* < 0.05, log2FC > 1) ranked by adjusted *p*-value. All 10 are protein-coding. {#tbl-top-up}
+
+Five of the top ten upregulated genes belong directly to the DNA-damage response: *recN* (double-strand break repair), *tisB* (membrane toxin linked to dormancy), *dinQ* (damage-inducible membrane peptide), *yebG* (LexA-controlled gene), and *recA* (the main recombinase and SOS trigger). If you sort solely by unshrunken fold change (*ompG* +7.43 down to *matA* +6.13), every gene in the top ten falls below a mean count of 18 and has a much weaker adjusted *p*-value (6.98e-06 to 2.19e-03).
+
+| Rank | Gene ID | Symbol | Mean Count | log2FC | Wald stat | *p*-value | Adjusted *p* |
+| :---: | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
+| 1 | b1597 | *asr* | 20,046.6 | −9.45 | −42.83 | 0.00e+00* | 0.00e+00* |
+| 2 | b2423 | *cysW* | 1,300.7 | −4.83 | −23.51 | 3.07e-122 | 7.05e-119 |
+| 3 | b0486 | *ybaT* | 4,848.5 | −3.96 | −22.13 | 1.64e-108 | 2.52e-105 |
+| 4 | b2012 | *tsuB* | 536.3 | −4.46 | −21.60 | 1.62e-103 | 1.86e-100 |
+| 5 | b1598 | *ydgD* | 2,514.0 | −3.19 | −18.89 | 1.42e-79 | 8.17e-77 |
+| 6 | b2422 | *cysA* | 2,458.9 | −4.75 | −18.69 | 6.23e-78 | 3.18e-75 |
+| 7 | b4187 | *aidB* | 6,809.5 | −3.81 | −18.36 | 2.99e-75 | 1.38e-72 |
+| 8 | b2425 | *cysP* | 2,180.6 | −4.93 | −17.82 | 5.17e-71 | 2.16e-68 |
+| 9 | b4601 | *ydgU* | 588.7 | −8.27 | −17.77 | 1.22e-70 | 4.69e-68 |
+| 10 | b3517 | *gadA* | 20,272.3 | −3.51 | −17.68 | 6.38e-70 | 2.26e-67 |
+
+: Top 10 downregulated genes (adjusted *p* < 0.05, log2FC < −1) ranked by adjusted *p*-value. All 10 are protein-coding. \*Underflowed to zero (< 1e-300); *asr* is the only gene where this happened. {#tbl-top-down}
+
+Downregulated genes fell mainly into two groups: acid-stress protection (*asr*, *gadA*, and *yhiM* at −4.25) and sulfate/thiosulfate transport (*cysP*, *cysW*, *cysA*, *tsuB*, plus *cysU* −4.53, *cysD* −4.46, and *cysI* −4.13). Sorting downregulation by fold change puts *asr* (−9.45), *ydgU* (−8.27), and *cysP* (−4.93) in the top three spots.
+
+## DNA Repair and the SOS Response
+
+All six standard SOS response genes climbed strongly after MMC treatment (@tbl-sos and @fig-lollipop).
+
+| Gene ID | Symbol | Function | Mean Count | log2FC | Fold Change | Adjusted *p* |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: |
+| b2699 | *recA* | DNA-damage sensor, recombinase, LexA co-protease | 34,325.7 | +3.45 | 10.9× | 3.38e-41 |
+| b0958 | *sulA* | Stops cell division by blocking FtsZ | 4,444.6 | +3.75 | 13.4× | 4.26e-37 |
+| b0231 | *dinB* | DNA polymerase IV (translesion repair) | 1,659.4 | +2.57 | 5.9× | 1.44e-28 |
+| b4043 | *lexA* | Repressor that controls the SOS genes | 9,980.8 | +2.24 | 4.7× | 7.15e-25 |
+| b1184 | *umuC* | DNA polymerase V main subunit | 167.4 | +2.97 | 7.9× | 4.13e-22 |
+| b1183 | *umuD* | DNA polymerase V helper subunit | 125.1 | +2.94 | 7.7× | 1.47e-15 |
+
+: Expression of six canonical SOS DNA-damage response genes in MMC versus water. {#tbl-sos tbl-colwidths="[10,8,35,12,11,12,12]"}
+
+This pattern fits how MMC kills bacteria. When crosslinks stop replication forks, single-stranded DNA builds up and coats RecA. Active RecA then triggers LexA to cut itself, switching on repair enzymes (*recN*, *recA*), error-prone bypass polymerases (*dinB*, *umuC*, *umuD*), a division brake (*sulA*), and a dormancy toxin (*tisB*).
+
+![Diverging lollipop plot comparing induced SOS genes (orange) with repressed acid-stress, sulfur uptake, and *ydgU* genes (blue).](work/results/figures/fig2_sos_vs_repressed_responses.pdf){#fig-lollipop width=90%}
+
+## AlphaFold 3 Models and Confidence
+
+I picked **RecA** (b2699, UniProt P0A7G6) as the upregulated target and **CysP** (b2425, UniProt P16700) as the downregulated target. Both are soluble, well-expressed proteins suited to electrostatic calculations in water. Several other strong downregulated genes were poor choices for single-protein modeling: *cysW*, *cysU*, *yhiM*, and *ybaT* sit inside the inner membrane, *ydgU* is only 27 amino acids long, and *asr* is largely disordered.
+
+| AlphaFold 3 Metric | RecA (P0A7G6, 353 aa) | CysP (P16700, 338 aa) |
+| :--- | :---: | :---: |
+| Global pTM / ranking score | 0.88 / 0.94 | 0.86 / 0.89 |
+| Disordered fraction / clashes | 0.12 / 0.0 | 0.07 / 0.0 |
+| Mean / Median pLDDT | 87.95 / 96.05 | 92.11 / 97.32 |
+| pLDDT range (min–max) | 12.44–98.68 | 37.40–98.91 |
+| Very high (> 90) | 262 aa (74.2%) | 284 aa (84.0%) |
+| Confident (70–90) | 54 aa (15.3%) | 30 aa (8.9%) |
+| Low (50–70) | 14 aa (4.0%) | 4 aa (1.2%) |
+| Very low (≤ 50) | 23 aa (6.5%) | 20 aa (5.9%) |
+| Low-confidence stretches (< 70) | 1–4, 25–26, 31, 33–36, 163–164, 330–353 | 1–24 only |
+
+: Confidence scores for the AlphaFold 3 monomer predictions of RecA and CysP. {#tbl-af3 tbl-colwidths="[34,33,33]"}
+
+Both protein cores scored strongly, with pTM above 0.85, median pLDDT above 96, and zero steric clashes (@tbl-af3 and @fig-af3-server). In RecA, the lower-scoring spots sit on flexible segments that normally touch other copies of the protein in a filament or bind DNA: the short N-terminal arm (residues 1–4, 25–26, 31, 33–36), a DNA-binding loop (163–164), and the acidic C-terminal tail (330–353). In CysP, the only low-confidence stretch (1–24) is the leader signal peptide that cells cleave off after moving the protein to the periplasm; the rest of the protein (25–338) is predicted with high confidence.
+
+::: {#fig-af3-server layout-ncol=2}
+
+![RecA (P0A7G6) AlphaFold 3 structure and error plot.](screenshots/step-9b_af3-result-reca-p0a7g6.png)
+
+![CysP (P16700) AlphaFold 3 structure and error plot.](screenshots/step-9b_af3-result-cysp-p16700.png)
+
+AlphaFold Server results and predicted aligned error (PAE) plots for RecA (left) and CysP (right).
+:::
+
+## PyMOL Structure, Hydrophobicity, and Charge Views
+
+Both models packed cleanly and matched what is known about where they work in the cell (@fig-reca-pymol and @fig-cysp-pymol).
+
+RecA forms the classic ATPase core with a central beta-sheet surrounded by alpha-helices (@fig-reca-pymol). Nonpolar side chains tuck into the middle while polar and charged groups line the outside, as expected for a protein floating in the cytoplasm. At pH 7.4, most of its surface carries a negative charge (red), with positive (blue) patches running along the DNA- and ATP-binding groove.
+
+![Three PyMOL views of upregulated RecA (P0A7G6, 353 aa): (A) secondary structure, (B) surface hydrophobicity (Eisenberg scale), and (C) electrostatic potential at pH 7.4 (−5 to +5 $k_B T/e$).](work/results/figures/fig4_reca_pymol_3views.pdf){#fig-reca-pymol width=98%}
+
+CysP folds into two compact lobes joined by a hinge cleft, typical of periplasmic binding proteins (@fig-cysp-pymol). Its hanging N-terminal tail (residues 1–24) draws as a simple loop in PyMOL and stains strongly hydrophobic (red), which fits a signal peptide cleaved during export. Inside the cleft between the two lobes sits a clear positive (blue) patch where negatively charged sulfate ($\text{SO}_4^{2-}$) and thiosulfate ($\text{S}_2\text{O}_3^{2-}$) bind. The small blue tip at the end of the tail comes from basic amino acids and the free end of the uncut signal peptide, not the binding pocket.
+
+![Three PyMOL views of downregulated CysP (P16700, 338 aa, full-length precursor): (A) secondary structure, (B) surface hydrophobicity (Eisenberg scale), and (C) electrostatic potential at pH 7.4 (−5 to +5 $k_B T/e$).](work/results/figures/fig5_cysp_pymol_3views.pdf){#fig-cysp-pymol width=98%}
+
+# Conclusion
+
+Mitomycin C shifted 1,577 *E. coli* K-12 MG1655 genes by at least two-fold (adjusted *p* < 0.05), with the strongest changes going up. All six standard SOS markers (*recA*, *sulA*, *dinB*, *lexA*, *umuC*, and *umuD*) rose 4.7- to 13.4-fold, while acid-stress (*asr*, *gadA*, *yhiM*) and sulfur-transport genes (*cysP*, *cysW*, *cysA*, *tsuB*) fell sharply. AlphaFold 3 predicted confident folds for monomeric RecA (pTM 0.88) and CysP (pTM 0.86), and PyMOL showed the positive DNA-binding groove of RecA, the hydrophobic signal peptide of CysP, and the positive anion-binding cleft between the two lobes of CysP.
+
+::: {#refs}
+:::
