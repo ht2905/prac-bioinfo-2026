@@ -26,7 +26,7 @@ tags:
 
 ## 1. Confirmed Scope (Included vs. Excluded)
 
-Based on [lab-report-01_group-04.pdf](../reports/lab-report-01_group-04.pdf) (66 pages, submitted `2026-12-05`) and what was actually taught in class:
+Based on [lab-report-01_group-04.pdf](reports/lab-report-01_group-04.pdf) (66 pages, submitted `2026-12-05`) and what was actually taught in class:
 
 | Module | Status in Report 2 | Notes |
 | :--- | :---: | :--- |
