@@ -71,6 +71,7 @@ renv/python/
 # ==============================================================================
 # Repo-specific
 # ==============================================================================
+.quarto/
 .tmp/
 *.aria2
 !group-project/logs/
@@ -88,7 +89,11 @@ renv/python/
 *.ncbi_enc
 fastq/
 sra/
-trimmed/
+/group-project/trimmed/
+**/data/fastq/
+**/data/trimmed/
+**/data/af3_raw/
+**/data/apbs_scratch/
 
 # Reference genomes, annotations & aligner indices
 *.fna
@@ -132,8 +137,18 @@ hisat2_idx*
 *.bcf
 *.vcf.gz
 *.tbi
-align/
+/group-project/align/
 geo_cache/
+
+# AlphaFold 3 regenerable MSAs, templates & secondary models
+**/msas/
+**/templates/
+*_model_[1-4].cif
+*_full_data_[1-4].json
+*_summary_confidences_[1-4].json
+
+# APBS scratch output
+io.mc
 
 # Large volumetric grids, binary data objects & archives
 *.dx
