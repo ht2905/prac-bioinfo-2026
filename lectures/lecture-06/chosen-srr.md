@@ -1,4 +1,0 @@
-SRRS=(
-  SRR22578513 SRR22578514 SRR22578515   # water (control)
-  SRR22578521 SRR22578522 SRR22578523   # mitomycin C (treatment)
-)

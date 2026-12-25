@@ -1,12 +1,12 @@
 """Extract publication-grade summary figures from the four Lecture 6 MultiQC HTML reports.
 
-Reads:  lectures/lecture-06/work/qc/l06_multiqc_report.html
-        lectures/lecture-06/work/qc/trimmed/l06_trimmed_multiqc_report.html
-        lectures/lecture-06/work/align/l06_hisat2_multiqc_report.html
-        lectures/lecture-06/work/counts/l06_featurecounts_multiqc_report.html
-Writes: lectures/lecture-06/work/results/figures/multiqc_status_raw_vs_trimmed.{pdf,png}
-        lectures/lecture-06/work/results/figures/multiqc_fastqc_qc.{pdf,png}
-        lectures/lecture-06/work/results/figures/multiqc_align_and_counts.{pdf,png}
+Reads:  lectures/lecture-06/results/qc/l06_multiqc_report.html
+        lectures/lecture-06/results/qc/trimmed/l06_trimmed_multiqc_report.html
+        lectures/lecture-06/results/align/l06_hisat2_multiqc_report.html
+        lectures/lecture-06/results/counts/l06_featurecounts_multiqc_report.html
+Writes: lectures/lecture-06/results/figures/multiqc_status_raw_vs_trimmed.{pdf,png}
+        lectures/lecture-06/results/figures/multiqc_fastqc_qc.{pdf,png}
+        lectures/lecture-06/results/figures/multiqc_align_and_counts.{pdf,png}
 """
 
 from pathlib import Path
@@ -24,13 +24,13 @@ import numpy as np
 
 
 L06_DIR = Path(__file__).resolve().parent.parent.parent
-OUT_DIR = L06_DIR / "work/results/figures"
+OUT_DIR = L06_DIR / "results/figures"
 STYLE_PATH = Path.home() / ".gemini/config/skills/scientific-figures/resources/pub_journal.mplstyle"
 
-RAW_HTML = L06_DIR / "work/qc/l06_multiqc_report.html"
-TRIM_HTML = L06_DIR / "work/qc/trimmed/l06_trimmed_multiqc_report.html"
-HISAT_HTML = L06_DIR / "work/align/l06_hisat2_multiqc_report.html"
-FC_HTML = L06_DIR / "work/counts/l06_featurecounts_multiqc_report.html"
+RAW_HTML = L06_DIR / "results/qc/l06_multiqc_report.html"
+TRIM_HTML = L06_DIR / "results/qc/trimmed/l06_trimmed_multiqc_report.html"
+HISAT_HTML = L06_DIR / "results/align/l06_hisat2_multiqc_report.html"
+FC_HTML = L06_DIR / "results/counts/l06_featurecounts_multiqc_report.html"
 
 WATER_SRRS = ("SRR22578513", "SRR22578514", "SRR22578515")
 SAMPLE_ORDER = [

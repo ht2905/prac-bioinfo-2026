@@ -1,10 +1,10 @@
 """Generate publication-grade summary figures for Lecture 6 (E. coli MMC vs. Water).
 
-Reads:  lectures/lecture-06/work/results/deseq2_annotated.csv
-Writes: lectures/lecture-06/work/results/figures/volcano_mmc_vs_water.{pdf,png}
-        lectures/lecture-06/work/results/figures/fig1_ma_expression_bias.{pdf,png}
-        lectures/lecture-06/work/results/figures/fig2_sos_vs_repressed_responses.{pdf,png}
-        lectures/lecture-06/work/results/figures/fig3_deg_magnitude_biotype.{pdf,png}
+Reads:  lectures/lecture-06/results/deseq2/deseq2_annotated.csv
+Writes: lectures/lecture-06/results/figures/volcano_mmc_vs_water.{pdf,png}
+        lectures/lecture-06/results/figures/fig1_ma_expression_bias.{pdf,png}
+        lectures/lecture-06/results/figures/fig2_sos_vs_repressed_responses.{pdf,png}
+        lectures/lecture-06/results/figures/fig3_deg_magnitude_biotype.{pdf,png}
 """
 
 from collections import Counter
@@ -19,8 +19,8 @@ import numpy as np
 
 
 L06_DIR = Path(__file__).resolve().parent.parent.parent
-IN_CSV = L06_DIR / "work/results/deseq2_annotated.csv"
-OUT_DIR = L06_DIR / "work/results/figures"
+IN_CSV = L06_DIR / "results/deseq2/deseq2_annotated.csv"
+OUT_DIR = L06_DIR / "results/figures"
 STYLE_PATH = Path.home() / ".gemini/config/skills/scientific-figures/resources/pub_journal.mplstyle"
 
 # Okabe-Ito colorblind-safe matte ink palette

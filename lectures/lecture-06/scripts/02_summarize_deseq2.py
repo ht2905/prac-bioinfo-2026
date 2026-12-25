@@ -25,9 +25,9 @@ import re
 
 
 L06_DIR = Path(__file__).resolve().parent.parent
-GTF_PATH = L06_DIR / "work/ref/ncbi_dataset/data/GCF_000005845.2/genomic.gtf"
-DESEQ_PATH = L06_DIR / "work/results/deseq2_results.tsv"
-OUT_CSV = L06_DIR / "work/results/deseq2_annotated.csv"
+GTF_PATH = L06_DIR / "data/ref/ncbi_dataset/data/GCF_000005845.2/genomic.gtf"
+DESEQ_PATH = L06_DIR / "results/deseq2/deseq2_results.tsv"
+OUT_CSV = L06_DIR / "results/deseq2/deseq2_annotated.csv"
 
 PADJ_CUTOFF = 0.05
 LFC_CUTOFF = 1.0  # |FC| >= 2x (use 2.0 for strict |FC| >= 4x)

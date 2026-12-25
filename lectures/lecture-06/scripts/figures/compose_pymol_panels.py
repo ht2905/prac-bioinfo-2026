@@ -1,8 +1,8 @@
 """Compose 3-panel PyMOL structural figures for RecA (P0A7G6) and CysP (P16700).
 
-Reads:  lectures/lecture-06/work/results/figures/pymol_raw/<name>_{secondary,hydrophobic,electrostatic}.png
-Writes: lectures/lecture-06/work/results/figures/fig4_reca_pymol_3views.{pdf,png}
-        lectures/lecture-06/work/results/figures/fig5_cysp_pymol_3views.{pdf,png}
+Reads:  lectures/lecture-06/results/figures/pymol_raw/<name>_{secondary,hydrophobic,electrostatic}.png
+Writes: lectures/lecture-06/results/figures/fig4_reca_pymol_3views.{pdf,png}
+        lectures/lecture-06/results/figures/fig5_cysp_pymol_3views.{pdf,png}
 """
 
 from pathlib import Path
@@ -18,8 +18,8 @@ from matplotlib.patches import Patch
 
 
 L06_DIR = Path(__file__).resolve().parent.parent.parent
-RAW_DIR = L06_DIR / "work/results/figures/pymol_raw"
-OUT_DIR = L06_DIR / "work/results/figures"
+RAW_DIR = L06_DIR / "results/figures/pymol_raw"
+OUT_DIR = L06_DIR / "results/figures"
 STYLE_PATH = Path.home() / ".gemini/config/skills/scientific-figures/resources/pub_journal.mplstyle"
 
 COL_INK = "#111827"

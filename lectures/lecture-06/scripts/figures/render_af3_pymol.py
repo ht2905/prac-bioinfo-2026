@@ -1,8 +1,8 @@
 """Render 3 standardized PyMOL views for AF3 RecA (P0A7G6) and CysP (P16700).
 
 Produces:
-  - lectures/lecture-06/work/structures/apbs/<name>/<name>.{pdb,pqr,in,dx}
-  - lectures/lecture-06/work/results/figures/pymol_raw/<name>_{secondary,hydrophobic,electrostatic}.png
+  - lectures/lecture-06/results/structures/apbs/<name>/<name>.{pdb,pqr,in,dx}
+  - lectures/lecture-06/results/figures/pymol_raw/<name>_{secondary,hydrophobic,electrostatic}.png
 
 Run via:
   mamba run -n sbvs python3 lectures/lecture-06/scripts/figures/render_af3_pymol.py
@@ -18,9 +18,9 @@ from pymol import cmd
 
 
 L06_DIR = Path(__file__).resolve().parent.parent.parent
-STRUCT_DIR = L06_DIR / "work/structures"
+STRUCT_DIR = L06_DIR / "results/structures"
 APBS_DIR = STRUCT_DIR / "apbs"
-RAW_OUT = L06_DIR / "work/results/figures/pymol_raw"
+RAW_OUT = L06_DIR / "results/figures/pymol_raw"
 COLOR_H_PATH = L06_DIR.parent / "lecture-02-03/scripts/color_h.py"
 
 TARGETS = [

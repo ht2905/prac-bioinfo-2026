@@ -1,0 +1,13 @@
+Module	Section	Sample Name	Source
+FastQC	all_sections	SRR22578513_1_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578513_1_paired_fastqc.zip
+FastQC	all_sections	SRR22578513_2_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578513_2_paired_fastqc.zip
+FastQC	all_sections	SRR22578514_1_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578514_1_paired_fastqc.zip
+FastQC	all_sections	SRR22578514_2_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578514_2_paired_fastqc.zip
+FastQC	all_sections	SRR22578515_1_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578515_1_paired_fastqc.zip
+FastQC	all_sections	SRR22578515_2_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578515_2_paired_fastqc.zip
+FastQC	all_sections	SRR22578521_1_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578521_1_paired_fastqc.zip
+FastQC	all_sections	SRR22578521_2_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578521_2_paired_fastqc.zip
+FastQC	all_sections	SRR22578522_1_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578522_1_paired_fastqc.zip
+FastQC	all_sections	SRR22578522_2_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578522_2_paired_fastqc.zip
+FastQC	all_sections	SRR22578523_1_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578523_1_paired_fastqc.zip
+FastQC	all_sections	SRR22578523_2_paired	/home/ht2905/projects/prac-bioinfo-2026/lectures/lecture-06/work/qc/trimmed/SRR22578523_2_paired_fastqc.zip

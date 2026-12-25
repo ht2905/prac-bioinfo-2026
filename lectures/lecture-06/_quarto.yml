@@ -1,0 +1,6 @@
+project:
+  type: default
+  # Keeps Typst sandbox rooted at lectures/lecture-06/ so report/*.qmd can read ../results/figures/
+  render:
+    - report/lecture-06_report.qmd
+    - report/lecture-06_report_illustrated.qmd

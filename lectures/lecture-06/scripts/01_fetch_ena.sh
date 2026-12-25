@@ -3,12 +3,13 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 LECTURE_DIR="$(dirname "${SCRIPT_DIR}")"
-WORK_DIR="${LECTURE_DIR}/work"
+DATA_DIR="${LECTURE_DIR}/data"
+RESULTS_DIR="${LECTURE_DIR}/results"
 
-SRR_FILE="${WORK_DIR}/srr-list.txt"
+SRR_FILE="${DATA_DIR}/srr-list.txt"
 THREADS=8
-FASTQ_DIR="${WORK_DIR}/fastq"
-QC_DIR="${WORK_DIR}/qc"
+FASTQ_DIR="${DATA_DIR}/fastq"
+QC_DIR="${RESULTS_DIR}/qc"
 
 mkdir -p "${FASTQ_DIR}" "${QC_DIR}"
 mapfile -t SRR_IDS < "${SRR_FILE}"
