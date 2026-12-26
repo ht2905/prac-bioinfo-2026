@@ -169,3 +169,12 @@ io.mc
 *.bz2
 *.xz
 *.zst
+
+# Regenerable FastQC & MultiQC reports and heavy data/plot bundles
+*_fastqc.html
+*_fastqc.zip
+*_multiqc_report.html
+*_multiqc_report_data/multiqc_data.json
+*_multiqc_report_data/multiqc.parquet
+*_multiqc_report_data/llms-full.txt
+*_multiqc_report_plots/
