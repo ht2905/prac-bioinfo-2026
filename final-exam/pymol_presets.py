@@ -14,6 +14,7 @@ Or inside an already-open PyMOL window:
 from __future__ import annotations
 
 import importlib.util
+import math
 import re
 import statistics
 import subprocess
@@ -67,10 +68,11 @@ _INTERFACE_RES = _load_helper("InterfaceResidues.py", "interfaceResidues")
 
 
 def _default_obj(obj: str) -> str:
-    if obj:
-        return obj
     objs = cmd.get_object_list("(all)")
     assert objs, "No molecular objects loaded yet."
+    if obj:
+        assert obj in objs, f"Object '{obj}' not found. Loaded objects: {objs}"
+        return obj
     return objs[0]
 
 
@@ -232,7 +234,7 @@ def p_plddt(obj: str = "") -> None:
     cf = sum(70 < v <= 90 for v in vals)
     lo = sum(50 < v <= 70 for v in vals)
     vl = sum(v <= 50 for v in vals)
-    low_resis = [r for r, v in stored.plddt if v < 70]
+    low_resis = [r for r, v in stored.plddt if v <= 70]
     print(
         f"[p_plddt] {obj}: n={n} CA | mean={statistics.mean(vals):.2f}, "
         f"median={statistics.median(vals):.2f}, range={min(vals):.2f}-{max(vals):.2f}"
@@ -241,7 +243,7 @@ def p_plddt(obj: str = "") -> None:
         f"  >90: {vh} ({vh/n:.1%}) | 70-90: {cf} ({cf/n:.1%}) | "
         f"50-70: {lo} ({lo/n:.1%}) | <=50: {vl} ({vl/n:.1%})"
     )
-    print(f"  pLDDT < 70 residues: {_collapse_ranges(low_resis)}")
+    print(f"  pLDDT <= 70 residues: {_collapse_ranges(low_resis)}")
 
 
 def p_focus(sel: str, obj: str = "", dist_cutoff: float = 3.5) -> None:
@@ -352,10 +354,26 @@ def p_3views(obj: str = "", out_prefix: str = "pymol_view", dx_path: str = "", l
     print(f"[p_3views] Done with prefix '{out_prefix}'.")
 
 
-def p_apbs(name: str, structure_file: str, out_dir: str = ".scratch/apbs_exam", ph: float = 7.4, salt: float = 0.15) -> None:
-    """Run audit-compliant PDB2PQR + APBS (0.15 M salt) and load protonated .pqr + .dx in PyMOL."""
+def _next_apbs_dime(length: float, max_spacing: float, current: int) -> int:
+    """Return smallest valid APBS mg-auto grid size (32*k + 1 >= 65) with spacing <= max_spacing."""
+    k = max(2, math.ceil((length / max_spacing) / 32.0))
+    return max(current, 32 * k + 1)
+
+
+def p_apbs(
+    name: str,
+    structure_file: str,
+    out_dir: str = ".scratch/apbs_exam",
+    ph: float = 7.4,
+    salt: float = 0.15,
+    max_spacing: float = 0.50,
+) -> None:
+    """Run audit-compliant PDB2PQR + APBS (0.15 M salt, <=0.50 A grid) and load protonated .pqr + .dx."""
     src = Path(structure_file).expanduser().resolve()
     assert src.exists(), f"Missing structure file: {src}"
+    ph = float(ph)
+    salt = float(salt)
+    max_spacing = float(max_spacing)
     work = Path(out_dir).expanduser().resolve() / name
     work.mkdir(parents=True, exist_ok=True)
     pdb_path = work / f"{name}.pdb"
@@ -383,23 +401,39 @@ def p_apbs(name: str, structure_file: str, out_dir: str = ".scratch/apbs_exam", 
             f"    ion charge -1 conc {salt} radius 2.0\n"
         )
         txt = txt.replace("    temp ", f"{ion_block}    temp ", 1)
-        in_path.write_text(txt, encoding="utf-8")
 
-    # Report fine-grid spacing vs <= 0.50 A target
+    # Enforce fine-grid spacing <= max_spacing by bumping dime to next 32*k + 1 if needed
     dm = re.search(r"dime\s+(\d+)\s+(\d+)\s+(\d+)", txt)
     fm = re.search(r"fglen\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)", txt)
     if dm and fm:
-        spacings = [float(f) / (int(d) - 1) for d, f in zip(dm.groups(), fm.groups())]
+        dims = [int(d) for d in dm.groups()]
+        fglens = [float(f) for f in fm.groups()]
+        new_dims = [_next_apbs_dime(f, max_spacing, d) for d, f in zip(dims, fglens)]
+        if new_dims != dims:
+            txt = re.sub(
+                r"dime\s+\d+\s+\d+\s+\d+",
+                f"dime {new_dims[0]} {new_dims[1]} {new_dims[2]}",
+                txt,
+                count=1,
+            )
+            print(f"[p_apbs] Bumped dime {dims} -> {new_dims} to keep fine-grid spacing <= {max_spacing:.2f} A.")
+            dims = new_dims
+        spacings = [f / (d - 1) for d, f in zip(dims, fglens)]
         print(f"[p_apbs] Fine-grid spacing (A): x={spacings[0]:.3f}, y={spacings[1]:.3f}, z={spacings[2]:.3f}")
-        if max(spacings) > 0.50:
-            print("[WARNING] Fine-grid spacing > 0.50 A; report exact spacing or increase dime in .in.")
+    in_path.write_text(txt, encoding="utf-8")
+
+    # Remove stale .dx files so re-runs never load a previous grid
+    for old_dx in work.glob("*.dx"):
+        old_dx.unlink()
 
     subprocess.run(["apbs", in_path.name], check=True, cwd=work)
     dx_files = sorted(work.glob("*.dx"))
     assert dx_files, f"No APBS .dx file produced in {work}"
     if dx_files[0] != dx_path:
-        dx_files[0].rename(dx_path)
+        dx_files[0].replace(dx_path)
 
+    # Disable other loaded objects (e.g. original model_0 CIF) to prevent surface overlay
+    cmd.disable("all")
     cmd.delete(name)
     cmd.load(str(pqr_path), name)
     cmd.orient(name)

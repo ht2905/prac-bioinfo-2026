@@ -8,7 +8,8 @@ Every SRR accession, GEO sample ID, read count, and gzipped file size below was 
 
 ## 1. Exam Logistics, Design & Required Deliverables
 
-- **Exam Date & Time:** **Saturday, December 26, 2026, 13:00 ICT** (open-book per Lecture 06 [slides.pdf](../lectures/lecture-06/slides.pdf) Slide 6)
+- **Exam Date, Time & Venue:** **Wednesday, December 30, 2026, 13:00 ICT — Room A1.603** *(rescheduled from Saturday, December 26, 2026; open-book per Lecture 06 [slides.pdf](../lectures/lecture-06/slides.pdf) Slide 6)*
+- **Exam-Day Readiness ([final-exam-requirements.md](final-exam-requirements.md)):** Bring your own **fully charged laptop**, arrive on time, and verify your **Galaxy** login beforehand.
 - **Paper:** [PMC10100721 (`10.1128/spectrum.00317-23`)](https://pmc.ncbi.nlm.nih.gov/articles/PMC10100721/pdf/spectrum.00317-23.pdf) — Bie *et al.* (2023), *E. coli* K-12 MG1655 exposed to 9 antibiotics
 - **BioProject / GEO:** **`PRJNA910221`** / **`GSE220559`**
 - **Comparison:** **Water (vehicle control)** vs. **Ciprofloxacin (CIP, treatment)**
@@ -22,12 +23,12 @@ Every SRR accession, GEO sample ID, read count, and gzipped file size below was 
 
 ### Complete At-Home Plan vs. Exam-Day Buffer
 
-> **Instructor minimum vs. your plan:** [final-exam-requirements.md](final-exam-requirements.md) only requires finishing Steps **0 → 7** (through DEGs) beforehand. To avoid AlphaFold Server queues, APBS debugging, and PyMOL scrambling under time pressure, **complete the entire pipeline (Steps 0 → 10) at home before Saturday 13:00** so exam time goes strictly to answering the paper's specific questions and polishing the final Word → PDF submission.
+> **Instructor minimum vs. your plan:** [final-exam-requirements.md](final-exam-requirements.md) only requires finishing Steps **0 → 7** (through DEGs) beforehand. To avoid AlphaFold Server queues, APBS debugging, and PyMOL scrambling under time pressure, **complete the entire pipeline (Steps 0 → 10) at home before Wednesday, Dec 30, 13:00** so exam time goes strictly to answering the paper's specific questions and polishing the final Word → PDF submission.
 
 | Phase | Target Timing | Complete Steps | Why |
 | :--- | :--- | :--- | :--- |
-| **At-Home Full Run** | **Before Sat Dec 26, 13:00** | **Steps 0 → 10** (upload → QC → trim → align → count → `DESeq2` → DEG table → target selection → AlphaFold 3 → PyMOL 3-view renders + draft report figures/tables) | Eliminates Galaxy *and* AlphaFold Server queue risk, verifies every screenshot and APBS render cleanly, and lets you draft Methods/Results ahead of time. |
-| **Exam-Day Buffer** | **Sat Dec 26, 13:00+** | Read exam prompt, answer all exam-specific questions, swap/add a protein *only* if the prompt asks for a specific gene you didn't model, run final prose/table checks, export Word → PDF | Calm, low-risk execution focused on biological interpretation rather than tool troubleshooting. |
+| **At-Home Full Run** | **Before Wed Dec 30, 13:00** | **Steps 0 → 10** (upload → QC → trim → align → count → `DESeq2` → DEG table → target selection → AlphaFold 3 → PyMOL 3-view renders + draft report figures/tables) | Eliminates Galaxy *and* AlphaFold Server queue risk, verifies every screenshot and APBS render cleanly, and lets you draft Methods/Results ahead of time. |
+| **Exam-Day Buffer** | **Wed Dec 30, 13:00+ (Room A1.603)** | Read exam prompt, answer all exam-specific questions, swap/add a protein *only* if the prompt asks for a specific gene you didn't model, run final prose/table checks, export Word → PDF | Calm, low-risk execution focused on biological interpretation rather than tool troubleshooting. |
 
 ### Your 6 Verified Samples (`PRJNA910221` — Water vs. Ciprofloxacin)
 
@@ -198,7 +199,7 @@ Because all 6 runs come from the same `PRJNA910221` study and `Illumina HiSeq 25
 - **Choice of Input data:** `Count data (e.g. from HTSeq-count, featureCounts or StringTie)`
 - **Advanced options:**
   - Keep **`Log2 fold-change shrinkage after DESeq2`** = **`Do not apply lfcShrink`** (`none`) so all 7 columns (`gene_id`, `baseMean`, `log2FoldChange`, `lfcSE`, `stat`, `pvalue`, `padj`) are preserved.
-  - Keep default `estimateSizeFactors` (`ratio`), `fit_type = parametric`, outlier filtering ON (`No` to turn off), independent filtering ON (`No` to turn off). Note that Galaxy's default MA plot threshold (`alpha_ma = 0.1`) only changes independent filtering if genes sit near the low-count cutoff — verify the independent-filtering-only count in Step 7 below.
+  - Keep default `estimateSizeFactors` (`ratio`), `fit_type = parametric`, outlier filtering ON (`No` to turn off), independent filtering ON (`No` to turn off). Set **`Alpha value for MA-plot`** (`alpha_ma`) = **`0.05`** (instead of Galaxy's default `0.1`) so DESeq2's independent-filtering optimization aligns with your `padj < 0.05` DEG cutoff.
 - **Output selector:** select **`Generate plots for visualizing the analysis results`** (`pdf`) **AND** **`Output normalised counts`**.
 - **Diagnostic checks (remember Audit Fix #4!):**
   - Galaxy `DESeq2` uses **`rlog` transformation** for PCA and sample distances when **`n ≤ 30` samples** (`n = 6` here — do **NOT** call it VST!).
@@ -208,22 +209,13 @@ Because all 6 runs come from the same `PRJNA910221` study and `Illumina HiSeq 25
 
 ### Step 7 — Annotate, Filter & Inspect DEGs Locally (Fast & Audit-Proof)
 
-You can reuse [lectures/lecture-06/scripts/02_summarize_deseq2.py](../lectures/lecture-06/scripts/02_summarize_deseq2.py) directly (just point `DESEQ_PATH` and `OUT_CSV` at your CIP files, e.g. in `final-exam/results/deseq2/`, and keep `GTF_PATH` pointing to `lectures/lecture-06/data/ref/ncbi_dataset/data/GCF_000005845.2/genomic.gtf`). Note that `02_summarize_deseq2.py` does **not** print the 3-way `NA` `padj` breakdown automatically — run this quick check on `deseq2_annotated.csv`:
+Save the raw Galaxy `DESeq2` table to `final-exam/results/deseq2/deseq2_results.tsv` and run the dedicated CIP summary script [scripts/summarize_deseq2_cip.py](scripts/summarize_deseq2_cip.py) (reuses the local `GCF_000005845.2` `genomic.gtf` without mutating Lecture 06's script):
 
 ```bash
-uv run python3 -c "
-import csv
-rows = list(csv.DictReader(open('final-exam/results/deseq2/deseq2_annotated.csv')))
-is_na = lambda s: s in ('', 'NA', 'NaN', 'nan')
-zero = [r for r in rows if is_na(r['log2FoldChange'])]
-cook = [r for r in rows if not is_na(r['log2FoldChange']) and is_na(r['pvalue'])]
-filt = [r for r in rows if not is_na(r['pvalue']) and is_na(r['padj'])]
-print(f'total={len(rows)} | all_zero={len(zero)} | cooks={len(cook)} | ind_filt={len(filt)}')
-print('Cook\'s outliers:', [f\"{r['gene_symbol']}({r['gene_id']})\" for r in cook])
-"
+uv run python3 final-exam/scripts/summarize_deseq2_cip.py
 ```
 
-**Always check and report these numbers before the exam:**
+The script writes `final-exam/results/deseq2/deseq2_annotated.csv` sorted by `(padj, -|log2FoldChange|)` (so genes underflowing to `padj = 0.0` are tie-broken by `|log2FC|` instead of genomic `b####` order) and automatically prints all required checks:
 1. **Total tested vs. `NA` `padj` breakdown (report all 3 categories!):**
    - `4,651` total GTF genes
    - All-zero genes (`log2FC == NA`, `pvalue == NA`, `padj == NA`)
@@ -273,33 +265,38 @@ Launch PyMOL with your premade [pymol_presets.py](pymol_presets.py) kit (quick r
 QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol -r final-exam/pymol_presets.py path/to/model_0.cif
 ```
 
-**Fast 4-line workflow inside PyMOL (locks one camera view across all panels):**
+**Fast workflow inside PyMOL (locks one camera view across all panels):**
 ```text
-p_plddt                                        # F3: AF3 bands + prints mean/median/range/% & <70 spans
-p_3views my_prot, final-exam/fig_my_prot       # Locks view + saves _secondary.png & _hydrophobic.png
-p_apbs my_prot, path/to/model_0.cif            # PDB2PQR + APBS (0.15 M NaCl) + loads protonated .pqr + .dx
-p_apply                                        # Restore exact locked view
-p_esp my_prot, .scratch/apbs_exam/my_prot/my_prot.dx, 5, 1   # +/-5 kBT/e with built-in colorbar
+# 1) Orient the loaded model_0 nicely in the GUI, inspect pLDDT, and export Views A & B:
+p_plddt                                        # F3: AF3 bands + prints mean/median/range/% & <=70 spans
+p_3views , final-exam/fig_my_prot              # Uses loaded object (model_0), locks view, saves _secondary & _hydrophobic
+
+# 2) Run PDB2PQR + APBS (0.15 M NaCl, auto-bumps dime <= 0.50 A, disables model_0, loads protonated .pqr + .dx):
+p_apbs my_prot, path/to/model_0.cif
+
+# 3) Restore exact locked view, toggle built-in colorbar if desired (no disk reload), and shoot View C:
+p_apply
+p_esp my_prot, , 5, 1                          # +/-5 kBT/e with built-in colorbar (omit if composing vector panels)
 p_shot final-exam/fig_my_prot_electrostatic.png
 ```
 
-*(For multi-panel report figures with vector colorbars, use `show_ramp=0` with [pymol_presets.py](pymol_presets.py) and pass the PNGs to [compose_pymol_panels.py](../lectures/lecture-06/scripts/figures/compose_pymol_panels.py). **Do NOT run [render_af3_pymol.py](../lectures/lecture-06/scripts/figures/render_af3_pymol.py) unmodified** — it still has Lecture 06 Audit Blocker #1: loads `.pdb`, omits `surface_ramp_above_mode = 1`, and leaves APBS at `0 M` salt!)*
+*(For multi-panel report figures with vector colorbars, omit `p_esp my_prot, , 5, 1` so `show_ramp=0` stays off, then **copy and adapt** [compose_pymol_panels.py](../lectures/lecture-06/scripts/figures/compose_pymol_panels.py) for your CIP targets — its paths, protein names, `mode='rank'` hydrophobicity ramp, and `±5 kBT/e` limits are hardcoded to Lecture 06. **Do NOT run [render_af3_pymol.py](../lectures/lecture-06/scripts/figures/render_af3_pymol.py) unmodified** — it still has Lecture 06 Audit Blocker #1: loads `.pdb`, omits `surface_ramp_above_mode = 1`, and leaves APBS at `0 M` salt!)*
 
 **What the presets enforce automatically (all Lecture 06 Audit Fixes baked in):**
 1. **View A — Secondary structure (`p_ss` / `F1`):** `cartoon`, colored by DSSP (`ss h` / `ss s` / `ss l+''`) using a colorblind-safe Okabe-Ito palette (blue helix, amber sheet, gray loop).
-2. **View B — Hydrophobicity (`p_hphob` / `F2`):** **`molecular (solvent-excluded) surface`** (`surface_solvent = 0` — do **NOT** call it solvent-accessible surface!), colored with the **Eisenberg (1984)** scale (`color_h.py` rank-ordered palette, *or* `p_hphob my_prot, cont` for continuous teal–cream–ochre).
+2. **View B — Hydrophobicity (`p_hphob` / `F2`):** **`molecular (solvent-excluded) surface`** (`surface_solvent = 0` — do **NOT** call it solvent-accessible surface!), colored with the **Eisenberg (1984)** scale (`color_h.py` rank-ordered palette, *or* `p_hphob , cont` for continuous teal–cream–ochre).
 3. **View C — Electrostatic potential (`p_apbs` + `p_esp`):**
    - Runs `pdb2pqr --ff=PARSE --with-ph=7.4` (protonates the model!).
    - **CRITICAL Audit Fix #1 — Injects physiological salt (`0.15 M`)** into the APBS `.in` file (do **NOT** rely on bare `pdb2pqr --apbs-input`, which leaves `0 M` salt!).
-   - Prints fine-grid spacing **`fglen / (dime - 1)`** and warns if `> 0.50 Å` (bump `dime` to the next `32k + 1` value, e.g. `161 → 193 → 225`, if needed).
-   - **CRITICAL Audit Fix #1 — Loads the protonated `.pqr` file (NOT the unprotonated `.pdb`!)** and sets **`surface_ramp_above_mode = 1`** (`p_esp` warns loudly if `H atoms == 0`).
+   - **Auto-enforces fine-grid spacing `≤ 0.50 Å`** by bumping `dime` to the next valid APBS multigrid size (`32k + 1`, e.g., `161 → 193 → 225`) before running APBS, and clears stale `.dx` files so re-runs always load the fresh grid.
+   - **CRITICAL Audit Fix #1 — Disables other loaded objects (preventing CIF/PQR surface overlay), loads the protonated `.pqr` file (NOT the unprotonated `.pdb`!),** and sets **`surface_ramp_above_mode = 1`** (`p_esp` warns loudly if `H atoms == 0`).
    - Uses a **fixed symmetric color scale** (`[-5, 0, +5]` or `[-10, 0, +10]` $k_BT/e$, red = negative, white = neutral, blue = positive). Report exact `pH`, `ion conc`, `pdie`, `sdie`, `temp`, and `kBT/e` range in Methods and captions.
 
 ---
 
 ## 5. Exam-Day Workflow (Buffer Only)
 
-Assuming **Steps 0 → 10** are done before Saturday 13:00, your exam-day checklist is just:
+Assuming **Steps 0 → 10** are done before Wednesday, Dec 30, 13:00 (Room A1.603), your exam-day checklist is just:
 1. **Read the exam handout end-to-end** — flag any specific genes, comparisons, pathways, or questions not already covered.
 2. **Check pre-modeled targets** — if the prompt specifies different protein(s), run Steps **8 → 10** using [pymol_presets.py](pymol_presets.py) (keep Galaxy + AlphaFold Server logged in).
 3. **Draft / finalize answers** using your verified DEG tables, Cook's-outlier breakdown, SOS + `gyr`/`par`/`topA` checks, AF3 stats (`p_plddt` console output), and 3-view PyMOL PNGs.
@@ -310,7 +307,7 @@ Assuming **Steps 0 → 10** are done before Saturday 13:00, your exam-day checkl
 ## 6. Final Exam Gotchas Checklist
 
 1. **Wrong solvent control:** Always use **Water** (`SRR22578513–15`), NOT Ethanol (`SRR22578510–12`), for Ciprofloxacin.
-2. **Wrong SRR IDs:** Double-check CIP is **`SRR22578533`, `SRR22578534`, `SRR22578536`** — do NOT accidentally leave MMC (`SRR22578521–23`) in your list!
+2. **Wrong SRR IDs:** Double-check CIP is **`SRR22578533`, `SRR22578534`, `SRR22578536`** — do NOT accidentally leave MMC (`SRR22578521–23`) in your list, and do NOT type contiguous `533–535` (**`SRR22578535`** / `GSM6806888` is **tetracycline replicate 2**!).
 3. **Flattening *after* FastQC:** Always run **Flatten collection** on the paired FASTQs *before* `FastQC` so `MultiQC 1.35+galaxy8` keeps all 12 rows.
 4. **Inverted Trimmomatic order:** Use **`LEADING:3` → `TRAILING:3` → `SLIDINGWINDOW:4:15` → `MINLEN:36`** (and record exact Galaxy version `0.42+galaxy1`).
 5. **`HISAT2` splicing ON or wrong strand:** Set **`Reverse (RF)`** and **`Disable spliced alignment = True`**.
