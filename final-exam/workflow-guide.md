@@ -73,7 +73,7 @@ Because all 6 runs come from the same `PRJNA910221` study and `Illumina HiSeq 25
 | **Reference & splicing** | `HISAT2 --no-spliced-alignment` vs. `GCF_000005845.2` | `98.95%` overall alignment (`96.59%` unique concordant) on test slice | `GCF_000005845.2` `.fna` + `.gtf`; **Disable spliced alignment (`True`)** |
 | **Strandedness** | `featureCounts -t gene -g gene_id -p --countReadPairs` | `-s 0`: `93.3%` assigned; `-s 1`: `2.6%`; **`-s 2`: `92.2%` (`97.3%` strand-specific)** | HISAT2: **`Reverse (RF)`**<br>featureCounts: **`Stranded (Reverse)` (`-s 2`)** |
 | **GTF feature type** | `genomic.gtf` + `featureCounts` | `4,651` `gene` (`4,290` `protein_coding`, `145` `pseudogene`, `107` `ncRNA`, `86` `tRNA`, `22` `rRNA`, `1` `other` [`ssrA`]), `4,340` `CDS`, `216` `exon` | Feature type: **`gene`** (NOT `exon` or `CDS`) |
-| **GTF attribute IDs** | `genomic.gtf` col 9 | `gene_id "b0001"; ... gene "thrL";` | featureCounts: **`gene_id`** *(join downstream by `gene_id`, NOT `gene`, because `insI2` duplicates across `b4708` and `b1404`!)* |
+| **GTF attribute IDs** | `genomic.gtf` col 9 | `gene_id "b0001"; ... gene "thrL";` (`4,651/4,651` = `100%` have `gene` & `gene_biotype`) | featureCounts: **`gene_id`**<br>Annotate DESeq2: feature **`gene`**, ID **`gene_id`**, additional attribute **`gene`** *(join downstream by `gene_id`, NOT `gene`, because `insI2` duplicates across `b4708` and `b1404`!)* |
 
 > **Shortcut for raw water-control QC:** `SRR22578513–15` are already known to have normal bacterial RNA-seq flags (high duplication, 5' hexamer bias, `ssrA`/`rnpB` overrepresentation, minor HiSeq R1 tile flag on `513`/`514`). Focus extra inspection on `SRR22578533–36` in your new MultiQC reports.
 
@@ -90,7 +90,7 @@ Because all 6 runs come from the same `PRJNA910221` study and `Illumina HiSeq 25
 >    - `featureCounts`: strand (`Stranded (Reverse)`), GTF, **`gene`**, and **`gene_id`** are on the top screen; paired-end fragment options (`-p`, `-B`, `-C`) are on the next screen down.
 > 4. **MultiQC #3 (`HISAT2` mapping)** and **MultiQC #4 (`featureCounts` assignment)**
 > 5. **`DESeq2` diagnostic PDF** (PCA, sample distance heatmap, dispersion, MA, p-value histogram)
-> 6. **Step 7 summary tables & figures** (Volcano, MA, SOS lollipop, magnitude/biotype)
+> 6. **Step 7 Galaxy outputs** (`Annotate DESeq2/DEXSeq`, `Filter1`/`Sort` Top 10 Up & Down previews, `Grep1` SOS + CIP-target table, Galaxy **`Volcano Plot`**, and optional **`Heatmap2`**)
 > 7. **Steps 9–10 AlphaFold 3 UI/PAE + PyMOL 3-view & `pLDDT` figures** (complete at home before the exam!)
 
 ### Step 0 — Create History, Fetch Reads & Reference
@@ -137,7 +137,7 @@ Because all 6 runs come from the same `PRJNA910221` study and `Illumina HiSeq 25
   4. **`MINLEN`** — Minimum length: **`36`** *(drop reads shortened below 36 bp)*
   - *(Why order matters: placing `SLIDINGWINDOW` before `LEADING` lets a bad 5' tip fail the first 4-bp window and chop the whole read instead of trimming just the leading tip first.)*
 - **Optional:** Toggle **Output trimmomatic log messages?** = `Yes` if you want Trimmomatic survival rates inside MultiQC.
-- **Version reporting (Audit Fix #3):** Record the exact Galaxy version shown in the UI (e.g., **`0.42+galaxy1`**). If you ever rebuild MultiQC locally with `mamba run -n ngs`, report that **local** `Trimmomatic` version separately (e.g., `0.41`) instead of mixing the two.
+- **Version reporting (Audit Fix #3):** Record the exact Galaxy tool version shown in the UI (e.g., **`0.42+galaxy1`**) in your Methods section.
 - **Output to keep downstream:** **`paired`** collection *(ignore `unpaired`)*.
 
 ### Step 3 — Post-Trim QC: `Flatten collection` → `FastQC` → `MultiQC`
@@ -205,29 +205,97 @@ Because all 6 runs come from the same `PRJNA910221` study and `Illumina HiSeq 25
   - Galaxy `DESeq2` uses **`rlog` transformation** for PCA and sample distances when **`n ≤ 30` samples** (`n = 6` here — do **NOT** call it VST!).
   - Check **PC1** separation (`water` vs. `cip`) and **PC2** (watch whether shallower `SRR22578533` drives PC2).
   - Check the **dispersion plot** (smooth decreasing curve) and **p-value histogram** (spike near 0 + flat tail `0.2–1.0`).
-  - **Download:** Raw **`DESeq2 result file`** (`deseq2_results.tsv`), **`DESeq2 plots`** PDF, and **`Normalized counts`** table to your laptop right away at home!
+  - **Download as backup:** Save the **`DESeq2 plots`** PDF, **`DESeq2 result file`**, and **`Normalized counts`** table to your laptop at home for offline writing/Word insertion, while keeping all downstream Step 7 filtering, sorting, and plotting **inside Galaxy**.
 
-### Step 7 — Annotate, Filter & Inspect DEGs Locally (Fast & Audit-Proof)
+### Step 7 — Annotate, Filter, Inspect & Plot DEGs (100% Galaxy GUI)
 
-Save the raw Galaxy `DESeq2` table to `final-exam/results/deseq2/deseq2_results.tsv` and run the dedicated CIP summary script [scripts/summarize_deseq2_cip.py](scripts/summarize_deseq2_cip.py) (reuses the local `GCF_000005845.2` `genomic.gtf` without mutating Lecture 06's script):
+All post-`DESeq2` annotation, QC auditing, DEG filtering, Top 10 ranking, SOS/target lookup, and plotting are performed **entirely inside Galaxy** (no R or Python scripts).
 
-```bash
-uv run python3 final-exam/scripts/summarize_deseq2_cip.py
-```
+#### Step 7a — Annotate `DESeq2` Results (`Annotate DESeq2/DEXSeq output tables`)
 
-The script writes `final-exam/results/deseq2/deseq2_annotated.csv` sorted by `(padj, -|log2FoldChange|)` (so genes underflowing to `padj = 0.0` are tie-broken by `|log2FC|` instead of genomic `b####` order) and automatically prints all required checks:
-1. **Total tested vs. `NA` `padj` breakdown (report all 3 categories!):**
-   - `4,651` total GTF genes
-   - All-zero genes (`log2FC == NA`, `pvalue == NA`, `padj == NA`)
-   - **Cook's-distance outlier genes** (`log2FC != NA`, `pvalue == NA`, `padj == NA` — inspect which operons were dropped! In Lecture 06 MMC, `prpBCDE`, `tdcBCDE`, and `hmp` were filtered this way)
-   - Independent-filtering-only genes (`pvalue != NA`, `padj == NA`)
-2. **DEG counts** at `padj < 0.05` for both **`|log2FC| > 1`** ($\ge 2\times$) and **`|log2FC| > 2`** ($\ge 4\times$), split Up vs. Down. Compare qualitatively with `PMC10100721` Table 1 (`1,177` up, `1,135` down, `2,312` total).
-3. **Top 10 Up & Top 10 Down tables** sorted by **`padj`** (tie-break by `|log2FC|`), verified `protein_coding`, **plus** a quick check of unshrunken `log2FC` inflation at low `baseMean < 20`.
-4. **Canonical SOS genes & CIP drug targets:**
-   - **SOS regulon:** `recA` (`b2699`), `lexA` (`b4043`), `sulA` (`b0958`), `dinB` (`b0231`), `umuC` (`b1184`), `umuD` (`b1183`) *(plus top SOS hits like `recN` `b2616`, `tisB` `b4618`, `dinQ` `b4613`, `yebG` `b1848`)*.
-   - **Ciprofloxacin primary targets (extra biology check!):** `gyrA` (`b2231`), `gyrB` (`b3699`), `parC` (`b3019`), `parE` (`b3030`), and `topA` (`b1274`) — `PMC10100721` specifically notes CIP induces DNA gyrase and represses topoisomerase I in bacteria.
-   - **Background ncRNA sanity check:** Confirm `ssrA` (`b2621`) and `rnpB` (`b3123`) did not dominate size factors or falsely sit in your Top 10.
-5. **Join invariant:** Always join/lookup by **`gene_id`** (`b####`), never `gene_symbol` (`insI2` duplicates on `b4708` and `b1404`).
+- Tool: **Annotate DESeq2/DEXSeq output tables**
+- **Tabular output of DESeq2 or DEXSeq:** `DESeq2 result file` from Step 6b (7 columns, no header).
+- **Input file has header line?:** **`No`**
+- **Reference annotation in GTF format:** collapsed `genomic.gtf` (`GCF_000005845.2`).
+- **Feature type to use:** **`gene`**
+- **Attribute to use as ID:** **`gene_id`**
+- **Additional attribute:** change default `gene_name` → **`gene`** *(verified: `4,651/4,651` = `100%` of *E. coli* K-12 MG1655 `gene` entries have a `gene` symbol in `genomic.gtf`; leaving `gene_name` makes Column 13 `NA` for every row!)*.
+- **Output (`deseq2_annotated`, 13 columns, no header):** click the eye icon (`👁`) to confirm column positions before filtering:
+  - `c1` = `gene_id` (`b####`), `c2` = `baseMean`, `c3` = `log2FC`, `c4` = `lfcSE`, `c5` = `stat`, `c6` = `pvalue`, `c7` = `padj`
+  - `c8` = `chr`, `c9` = `start`, `c10` = `end`, `c11` = `strand`, `c12` = `feature`, `c13` = **`gene` (symbol)**
+
+#### Step 7b — `NA` / Cook's-Outlier Audit & Tested-Gene Split (`Filter1`)
+
+Run **Filter data on any column using simple expressions** (`Filter1`, **`Number of header lines to skip: 0`**) on `deseq2_annotated`. Galaxy prints the exact line count on each history dataset card — record all 3 `NA` categories for your Methods/Results:
+
+| Dataset Name | `Filter1` Condition (`0` header lines) | What It Counts / Checks |
+| :--- | :--- | :--- |
+| **`deseq2_tested`** | `c7 != 'NA'` | All genes with a valid `padj` (**use this clean numeric dataset for Step 7c!**) |
+| `na_all_zero` | `c3 == 'NA' and c6 == 'NA' and c7 == 'NA'` | Unexpressed / all-zero genes |
+| `na_cooks_outliers` | `c3 != 'NA' and c6 == 'NA' and c7 == 'NA'` | **Cook's-distance outliers** — click `👁` to inspect which operons were dropped! |
+| `na_indep_filtered` | `c6 != 'NA' and c7 == 'NA'` | Low-`baseMean` genes removed by independent filtering (`alpha = 0.05`) |
+
+> **Why split `deseq2_tested` (`c7 != 'NA'`) first:** Filtering out `'NA'` rows before running numeric comparisons (`c7 < 0.05`) prevents string-vs-float comparison errors in Galaxy `Filter1`.
+
+#### Step 7c — Filter Significant DEGs (`Filter1`)
+
+Run **`Filter data on any column using simple expressions`** (`Filter1`, `0` header lines) on **`deseq2_tested`**:
+
+1. **Upregulated DEGs (`padj < 0.05`, `log2FC > 1`, $\ge 2\times$):**
+   `c7 < 0.05 and c3 > 1` → rename **`DEGs_up_2x`**
+2. **Downregulated DEGs (`padj < 0.05`, `log2FC < -1`, $\ge 2\times$):**
+   `c7 < 0.05 and c3 < -1` → rename **`DEGs_down_2x`**
+3. *(Optional 4× stringency check, `|log2FC| > 2`):* `c7 < 0.05 and abs(c3) > 2` (or split `c3 > 2` / `c3 < -2`).
+4. **Sanity check:** Read the exact Up and Down line counts from Galaxy's history cards and compare qualitatively with `PMC10100721` Table 1 (`1,177` up, `1,135` down, `2,312` total DEGs).
+
+#### Step 7d — Top 10 Upregulated & Top 10 Downregulated Tables (`Sort` + `Select first`)
+
+1. Tool: **Sort data in ascending or descending order** (`Sort1`, `0` header lines):
+   - On **`DEGs_up_2x`**:
+     - Key 1: **`Column 7` (`padj`)**, **Numerical sort**, **Ascending**
+     - Key 2 *(Insert Column selection)*: **`Column 3` (`log2FC`)**, **Numerical sort**, **Descending** *(tie-breaks `padj = 0.0` underflow genes by largest fold-change instead of genomic `b####` order)*
+   - On **`DEGs_down_2x`**:
+     - Key 1: **`Column 7` (`padj`)**, **Numerical sort**, **Ascending**
+     - Key 2 *(Insert Column selection)*: **`Column 3` (`log2FC`)**, **Numerical sort**, **Ascending** *(most negative `log2FC` first when `padj = 0.0`)*
+2. Tool: **Select first lines from a dataset (`head`)** — extract the top **10** (or **20** to inspect candidate targets) from each sorted table.
+3. **Manual sanity checks in Galaxy preview (`👁`):**
+   - Check **`c2` (`baseMean`)**: flag any Top 10 hit with `baseMean < 20` (unshrunken `log2FC` inflation).
+   - Confirm Top 10 / AlphaFold 3 candidates are `protein_coding` (not `ncRNA`/`tRNA`/`pseudogene`) via UniProt or `genomic.gtf`, and confirm `ssrA`/`rnpB` did not sit in Top 10.
+   - **Join invariant:** Always track genes by **`c1` (`gene_id`, `b####`)**, never `c13` (`gene` symbol) alone, because `insI2` duplicates across `b4708` and `b1404`.
+
+#### Step 7e — SOS Regulon & Ciprofloxacin Target Lookup (`Select lines that match an expression`)
+
+Run **Select lines that match an expression** (`Grep1`, **`Matching`**) on **`deseq2_annotated`** using `gene_id` (`b####`) anchors so partial names or `insI2` duplicates never collide:
+
+- **Canonical SOS regulon + key SOS hits** (`recA`, `lexA`, `sulA`, `dinB`, `umuC`, `umuD` + `recN`, `tisB`, `dinQ`, `yebG`):
+  ```text
+  ^(b2699|b4043|b0958|b0231|b1184|b1183|b2616|b4618|b4613|b1848)\s
+  ```
+- **Ciprofloxacin primary targets + topoisomerase I + ncRNA controls** (`gyrA`, `gyrB`, `parC`, `parE`, `topA` + `ssrA`, `rnpB`):
+  ```text
+  ^(b2231|b3699|b3019|b3030|b1274|b2621|b3123)\s
+  ```
+  *(Per `PMC10100721`, CIP induces DNA gyrase and represses topoisomerase I; `ssrA` and `rnpB` confirm abundant non-coding RNAs remained stable background rather than driving DEGs.)*
+
+#### Step 7f — Galaxy RNA-seq Plots (`Volcano Plot` & Optional `Heatmap2`)
+
+- **Already done in Step 6b (`DESeq2 plots` PDF):** PCA (`rlog`), sample-to-sample distance heatmap, dispersion plot, MA plot, and p-value histogram.
+- **Tool: `Volcano Plot`**
+  - **Specify an input file:** **`deseq2_annotated`** (13 cols, no header)
+  - **File has header?:** **`No`**
+  - **FDR (adjusted P value):** **`Column: 7`** (`padj`)
+  - **P value (raw):** **`Column: 6`** (`pvalue`)
+  - **Log Fold Change:** **`Column: 3`** (`log2FC`)
+  - **Labels:** **`Column: 13`** (`gene` symbol — verified `100%` populated in *E. coli* K-12 MG1655)
+  - **Significance threshold:** **`0.05`**
+  - **LogFC threshold to colour:** **`1.0`** *(or **`2.0`** if the exam prompt asks for 4-fold)*
+  - **Points to label:** **`Significant`** → **Only label top most significant:** **`10`** *(or **`15`**; optionally upload a small list of SOS gene symbols under `Input from file` to label SOS genes specifically)*
+  - **Plot Options:** Title `E. coli K-12: Ciprofloxacin vs. Water`, X-axis `log2(Fold Change)`, Y-axis `-log10(P-value)`, Up/Down/NotSig labels (`Upregulated in CIP`, `Downregulated in CIP`, `Not Significant`), **Label boxes:** **`Yes`**.
+- **Optional — Tool: `Heatmap2`** *(only if you want a gene-level Top-30 expression heatmap in addition to `DESeq2`'s sample-distance heatmap)*:
+  1. **Concatenate datasets tail-to-head:** Top 15 Up (`head` on sorted `DEGs_up_2x`) + Top 15 Down (`head` on sorted `DEGs_down_2x`).
+  2. **Join two Datasets side by side on a specified field:** join Top-30 table (`c1` = `gene_id`) with Step 6b **`Normalized counts`** (`c1` = `gene_id`).
+  3. **Cut columns from a table:** keep **`c13`** (`gene` symbol) + the 6 sample count columns (`c15,c16,c17,c18,c19,c20` — verify with `👁`).
+  4. **`Heatmap2`:** Data transformation = **`Log2(value+1)`**, Enable data clustering = **`Yes`**, Scale data by row = **`Z-score`** (`row`).
 
 ---
 
@@ -280,7 +348,7 @@ p_esp my_prot, , 5, 1                          # +/-5 kBT/e with built-in colorb
 p_shot final-exam/fig_my_prot_electrostatic.png
 ```
 
-*(For multi-panel report figures with vector colorbars, omit `p_esp my_prot, , 5, 1` so `show_ramp=0` stays off, then **copy and adapt** [compose_pymol_panels.py](../lectures/lecture-06/scripts/figures/compose_pymol_panels.py) for your CIP targets — its paths, protein names, `mode='rank'` hydrophobicity ramp, and `±5 kBT/e` limits are hardcoded to Lecture 06. **Do NOT run [render_af3_pymol.py](../lectures/lecture-06/scripts/figures/render_af3_pymol.py) unmodified** — it still has Lecture 06 Audit Blocker #1: loads `.pdb`, omits `surface_ramp_above_mode = 1`, and leaves APBS at `0 M` salt!)*
+*(Insert the 3 exported PNGs directly into Word side-by-side with clear panel labels A/B/C and scale/colorbar notes — no Python figure-composition script needed!)*
 
 **What the presets enforce automatically (all Lecture 06 Audit Fixes baked in):**
 1. **View A — Secondary structure (`p_ss` / `F1`):** `cartoon`, colored by DSSP (`ss h` / `ss s` / `ss l+''`) using a colorblind-safe Okabe-Ito palette (blue helix, amber sheet, gray loop).
@@ -313,7 +381,8 @@ Assuming **Steps 0 → 10** are done before Wednesday, Dec 30, 13:00 (Room A1.60
 5. **`HISAT2` splicing ON or wrong strand:** Set **`Reverse (RF)`** and **`Disable spliced alignment = True`**.
 6. **`featureCounts` wrong feature type or strand:** Use **`-t gene`**, **`-g gene_id`**, **`Stranded (Reverse)` (`-s 2`)**, PE fragments, `-B`, `-C`.
 7. **Inverted `DESeq2` contrast:** Put **`cip` FIRST** and **`water` SECOND** so positive $\log_2\text{FC}$ = **upregulated in ciprofloxacin**.
-8. **Calling Galaxy PCA "VST" or hiding Cook's outliers:** With `n = 6`, Galaxy `DESeq2` uses **`rlog`**. Always break down `NA` `padj` into *all-zero*, *Cook's-distance outlier*, and *independent filtering*.
-9. **APBS electrostatic distortion:** Load **`.pqr`**, set **`surface_ramp_above_mode = 1`**, include **`0.15 M` salt**, and keep fine-grid spacing **`≤ 0.50 Å`**.
-10. **Screenshot-to-caption mismatch:** Verify every Galaxy screenshot shows the exact parameter named in its caption (especially `HISAT2` splicing toggle vs. `featureCounts` strand vs. `featureCounts` PE options).
-11. **Exam deliverable format:** Save as **Microsoft Word (`.docx`)** and convert to **PDF** *(apply `/humanize` before `format-docx -m render -p hcmiu-sbt`)*. Check every table width after exporting to PDF so no columns collide or wrap mid-word!
+8. **Calling Galaxy PCA "VST" or hiding Cook's outliers:** With `n = 6`, Galaxy `DESeq2` uses **`rlog`**. Always break down `NA` `padj` into *all-zero*, *Cook's-distance outlier*, and *independent filtering* (Step 7b `Filter1`).
+9. **Annotate DESeq2 `gene_name` vs. `gene` & `Filter1` `'NA'` trap:** Always change `Additional attribute` from `gene_name` to **`gene`** in `Annotate DESeq2/DEXSeq` (otherwise `c13` is `NA` on RefSeq bacterial GTFs), and filter `c7 != 'NA'` into `deseq2_tested` *before* running numeric filters (`c7 < 0.05`).
+10. **APBS electrostatic distortion:** Load **`.pqr`**, set **`surface_ramp_above_mode = 1`**, include **`0.15 M` salt**, and keep fine-grid spacing **`≤ 0.50 Å`**.
+11. **Screenshot-to-caption mismatch:** Verify every Galaxy screenshot shows the exact parameter named in its caption (especially `HISAT2` splicing toggle vs. `featureCounts` strand vs. `featureCounts` PE options).
+12. **Exam deliverable format:** Save as **Microsoft Word (`.docx`)** and convert to **PDF** *(apply `/humanize` before `format-docx -m render -p hcmiu-sbt`)*. Check every table width after exporting to PDF so no columns collide or wrap mid-word!
