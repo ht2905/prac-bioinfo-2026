@@ -174,10 +174,10 @@ io.mc
 *_fastqc.html
 *_fastqc.zip
 *_multiqc_report.html
-*_multiqc_report_data/multiqc_data.json
-*_multiqc_report_data/multiqc.parquet
-*_multiqc_report_data/llms-full.txt
-*_multiqc_report_plots/
+**/*_multiqc_report_data/multiqc_data.json
+**/*_multiqc_report_data/multiqc.parquet
+**/*_multiqc_report_data/llms-full.txt
+**/*_multiqc_report_plots/
 
 # Script-generated figures & build outputs (keep sources tracked)
 **/figures/generated/

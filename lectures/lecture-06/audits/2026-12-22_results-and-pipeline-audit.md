@@ -17,7 +17,7 @@
 - **Summary:** The two collapsed Galaxy MultiQC directories (`galaxy_raw/`, `galaxy_trimmed/`) were trashed. Both raw and post-trim QC now have complete 12-file local `FastQC` + `MultiQC v1.35` reports (`98.94–99.35%` both surviving across all 6 pairs). The root cause and fix (flatten FASTQ paired collection *before* `FastQC`, not after) are documented in [workflow-guide.md](../workflow-guide.md). The green completed Galaxy History screenshot is also saved at [step-0_galaxy-history-overview.png](../screenshots/step-0_galaxy-history-overview.png) (40 screenshots total).
 
 ### 2. `[Risk | Medium]` CysP N-terminal signal peptide described as a "helix", contradicting Figure 5 Panel A
-- **Location:** [workflow-guide.md:276](../workflow-guide.md#L276), [workflow-guide.md:315](../workflow-guide.md#L315), [fig5_cysp_pymol_3views.png](../work/results/figures/fig5_cysp_pymol_3views.png), [step-9b_af3-result-cysp-p16700.png](../screenshots/step-9b_af3-result-cysp-p16700.png)
+- **Location:** [workflow-guide.md:276](../workflow-guide.md#L276), [workflow-guide.md:315](../workflow-guide.md#L315), [fig5_cysp_pymol_3views.png](../results/figures/fig5_cysp_pymol_3views.png), [step-9b_af3-result-cysp-p16700.png](../screenshots/step-9b_af3-result-cysp-p16700.png)
 - **Confidence:** High (visually inspected both rendered PNGs side by side)
 - **Evidence:**
   - `workflow-guide.md:315` calls CysP residues `1–24` *"a hydrophobic orange low-`pLDDT` **helix** projecting from the rigid two-lobe Venus-flytrap core."*
@@ -32,7 +32,7 @@
 - **Fix:** Either label the colorbar qualitatively (`Hydrophilic (Arg)` → `Neutral` → `Hydrophobic (Ile)`) without implying exact linear tick positions, or note *"Eisenberg (1984) normalized consensus scale (rank-ordered palette via PyMOL `color_h.py`)"* in the figure caption.
 
 ### 4. `[Risk | Low]` `fig1_ma_expression_bias.png` minor label touch on `rnpB`
-- **Location:** [plot_deseq2_figures.py:194](../scripts/figures/plot_deseq2_figures.py#L194), [fig1_ma_expression_bias.png](../work/results/figures/fig1_ma_expression_bias.png)
+- **Location:** [plot_deseq2_figures.py:194](../scripts/figures/plot_deseq2_figures.py#L194), [fig1_ma_expression_bias.png](../results/figures/generated/fig1_ma_expression_bias.png)
 - **Confidence:** High (visually inspected rendered PNG)
 - **Evidence:** The top of the `rnpB` annotation (`xytext=(-10, -17)`) very slightly touches the dashed `log2FC = -1` threshold line.
 - **Fix:** Shift `rnpB` slightly down (e.g., `xytext=(-10, -22)`) if re-running figures before Quarto compilation.

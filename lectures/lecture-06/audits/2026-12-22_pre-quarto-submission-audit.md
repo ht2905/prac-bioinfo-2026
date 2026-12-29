@@ -17,7 +17,7 @@
 - **Fix applied:** Updated `CMAP_HPHOB` and colorbar normalization to the exact `color_h.py` rank scale (`0.0 = Arg`, `8/19 ≈ 0.421 = Thr`, `1.0 = Ile`), regenerated `fig4_reca_pymol_3views.{pdf,png}` and `fig5_cysp_pymol_3views.{pdf,png}`, and visually verified both PNGs.
 
 ### 2. `[Resolved]` `rnpB` label touch cleared in `fig1_ma_expression_bias.png`
-- **Location:** [plot_deseq2_figures.py:205](../scripts/figures/plot_deseq2_figures.py#L205), [fig1_ma_expression_bias.png](../work/results/figures/fig1_ma_expression_bias.png)
+- **Location:** [plot_deseq2_figures.py:205](../scripts/figures/plot_deseq2_figures.py#L205), [fig1_ma_expression_bias.png](../results/figures/generated/fig1_ma_expression_bias.png)
 - **Fix applied:** Shifted `rnpB` annotation from `(-10, -17)` to `(-10, -23)`, regenerated `fig1_ma_expression_bias.{pdf,png}` (plus sibling plots), and visually verified clean clearance below `log2FC = -1`.
 
 ### 3. `[Resolved]` APBS default parameters & CysP N-terminal tip documented

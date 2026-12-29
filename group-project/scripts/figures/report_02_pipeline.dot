@@ -1,8 +1,8 @@
 // Flat matte Report 2 workflow DAG (opaque white background for Google Docs/Word).
 // Actual executed 5-step pipeline matching report-02-methods-and-conclusion.md.
-// Render: dot -Tsvg report_02_pipeline.dot -o ../../docs/figures/report_02_pipeline.svg
-//         dot -Tpdf report_02_pipeline.dot -o ../../docs/figures/report_02_pipeline.pdf
-//         dot -Tpng report_02_pipeline.dot -o ../../docs/figures/report_02_pipeline.png
+// Render: dot -Tsvg report_02_pipeline.dot -o ../../docs/figures/generated/report_02_pipeline.svg
+//         dot -Tpdf report_02_pipeline.dot -o ../../docs/figures/generated/report_02_pipeline.pdf
+//         dot -Tpng report_02_pipeline.dot -o ../../docs/figures/generated/report_02_pipeline.png
 digraph report_02_pipeline {
   graph [
     rankdir=TB
