@@ -15,6 +15,7 @@ from matplotlib.ticker import MaxNLocator
 BASE = pathlib.Path(__file__).resolve().parent.parent
 BLAST_DIR = BASE / "blast"
 GO_DIR = BASE / "go"
+FIG_OUT_DIR = BASE / "figures" / "generated"
 
 GO_TERM_RE = re.compile(r"^(.*?)\s*\[(GO:\d+)\]$")
 ONTOLOGIES = [
@@ -165,8 +166,9 @@ def plot_dataset(
         note = "Excluded non-Gram-positive CC artifacts: " + "; ".join(all_excluded)
         fig.text(0.035, 0.012, note, fontsize=7.6, color="#6b7280", ha="left")
 
-    out_png = GO_DIR / f"{out_name}.png"
-    out_pdf = GO_DIR / f"{out_name}.pdf"
+    FIG_OUT_DIR.mkdir(parents=True, exist_ok=True)
+    out_png = FIG_OUT_DIR / f"{out_name}.png"
+    out_pdf = FIG_OUT_DIR / f"{out_name}.pdf"
     fig.savefig(out_png, dpi=300, facecolor="white")
     fig.savefig(out_pdf, facecolor="white")
     plt.close(fig)

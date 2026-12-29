@@ -146,15 +146,15 @@ The raw *p*-value histogram spiked sharply near `p = 0` (~2,300 genes) over a fl
 
 At `padj < 0.05`, 2,440 genes changed at any fold change (1,281 up, 1,159 down). Filtering at `|log2FC| > 1` ($\ge$ 2-fold) left **1,577 significant DEGs** (**936 upregulated**, **641 downregulated**, and 3,021 non-significant; @fig-volcano). Stricter filtering at `|log2FC| > 2` ($\ge$ 4-fold) left 603 DEGs (463 up, 140 down).
 
-![Volcano plot of `mmc` versus `water` across 4,598 tested genes (cutoffs: `padj < 0.05`, `|log2FC| > 1`). The upward triangle marks `asr` (`b1597`), whose `padj` underflowed floating-point precision (`0.00e+00`, Wald `stat = -42.83`) and is plotted at half the smallest nonzero `padj` (`3.52e-119`, half of `cysW`'s `7.05e-119`).](../results/figures/volcano_mmc_vs_water.pdf){#fig-volcano width=84%}
+![Volcano plot of `mmc` versus `water` across 4,598 tested genes (cutoffs: `padj < 0.05`, `|log2FC| > 1`). The upward triangle marks `asr` (`b1597`), whose `padj` underflowed floating-point precision (`0.00e+00`, Wald `stat = -42.83`) and is plotted at half the smallest nonzero `padj` (`3.52e-119`, half of `cysW`'s `7.05e-119`).](../results/figures/generated/volcano_mmc_vs_water.pdf){#fig-volcano width=84%}
 
 The MA plot (@fig-ma) settles two potential concerns. First, the two abundant ncRNAs flagged by FastQC stayed flat between conditions: `ssrA` (`b2621`, `baseMean` 1,061,711.2, `log2FC` +0.05, `padj` 0.833) and `rnpB` (`b3123`, `baseMean` 172,747.4, `log2FC` −0.11, `padj` 0.622). Second, unshrunken `log2FoldChange` values inflate variance at low counts (`baseMean < 20`). Every gene in the unshrunken Top 10 upregulated list sorted by `log2FC` sat at `baseMean` 7.3–18.0 (`ompG`, `ydiN`, `citC`, `yghT`, `yahC`, `fepE`, `ydeS`, `ypjC`, `sfmH`, `matA`), while the Top 10 upregulated genes sorted by `padj` all sat between `baseMean` 629 and 34,326.
 
-![MA plot comparing `baseMean` (log scale) against unshrunken `log2FoldChange`. Shaded region marks low-count genes (`baseMean < 20`), where high-`log2FC` outliers (`ompG`, `ydiN`) inflate fold-change ranking. Abundant ncRNAs `ssrA` and `rnpB` sit near `log2FC = 0`.](../results/figures/fig1_ma_expression_bias.pdf){#fig-ma width=84%}
+![MA plot comparing `baseMean` (log scale) against unshrunken `log2FoldChange`. Shaded region marks low-count genes (`baseMean < 20`), where high-`log2FC` outliers (`ompG`, `ydiN`) inflate fold-change ranking. Abundant ncRNAs `ssrA` and `rnpB` sit near `log2FC = 0`.](../results/figures/generated/fig1_ma_expression_bias.pdf){#fig-ma width=84%}
 
 Splitting the 1,577 DEGs by fold-change tier shows strong skew toward induction (@fig-biotype). Moderate shifts (2×–4×) were balanced (473 up vs. 501 down), whereas strong (4×–16×: 350 vs. 129) and extreme (>16×: 113 vs. 11) shifts were mostly upregulated. By RefSeq biotype, 1,451 of 1,577 DEGs (92.0%) were `protein_coding`, followed by `pseudogene` (58), `tRNA` (49), `ncRNA` (18), and `rRNA` (1).
 
-![Two-panel summary of the 1,577 significant DEGs (`padj < 0.05`, `|log2FC| > 1`): (A) counts by fold-change tier and direction; (B) counts by RefSeq `gene_biotype`.](../results/figures/fig3_deg_magnitude_biotype.pdf){#fig-biotype width=92%}
+![Two-panel summary of the 1,577 significant DEGs (`padj < 0.05`, `|log2FC| > 1`): (A) counts by fold-change tier and direction; (B) counts by RefSeq `gene_biotype`.](../results/figures/generated/fig3_deg_magnitude_biotype.pdf){#fig-biotype width=92%}
 
 ## Top 10 Upregulated and Downregulated Genes
 
@@ -211,7 +211,7 @@ All six canonical SOS genes checked rose sharply under MMC (@tbl-sos and @fig-lo
 
 That induction matches MMC's mechanism of action. Crosslinked DNA stalls replication forks and exposes single-stranded DNA (ssDNA), which recruits RecA into active nucleoprotein filaments. RecA then promotes LexA autocleavage, turning on recombination repair (`recN`, `recA`), translesion polymerases (`dinB`, `umuC`, `umuD`), cell-division arrest (`sulA`), and toxin-mediated dormancy (`tisB`).
 
-![Diverging lollipop plot contrasting induced SOS/DNA-damage response genes (orange) against repressed acid-stress, sulfate/cysteine assimilation, and `ydgU` genes (blue).](../results/figures/fig2_sos_vs_repressed_responses.pdf){#fig-lollipop width=92%}
+![Diverging lollipop plot contrasting induced SOS/DNA-damage response genes (orange) against repressed acid-stress, sulfate/cysteine assimilation, and `ydgU` genes (blue).](../results/figures/generated/fig2_sos_vs_repressed_responses.pdf){#fig-lollipop width=92%}
 
 ## AlphaFold 3 Target Selection and Confidence Analysis
 

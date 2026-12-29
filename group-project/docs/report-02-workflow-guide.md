@@ -12,9 +12,9 @@ tags:
 
 # Report 2 Workflow Guide — Group 04 (*L. johnsonii* N6.2, `PRJNA964723`)
 
-This is a step-by-step execution guide for **Lab Report 2 (`Report2_Group4.pdf`)**, following the exact 7-step pipeline visualized in [report_02_pipeline.png](figures/report_02_pipeline.png) (source: [report_02_pipeline.d2](../scripts/figures/report_02_pipeline.d2)) and scoped in [report-02-plan.md](report-02-plan.md).
+This is a step-by-step execution guide for **Lab Report 2 (`Report2_Group4.pdf`)**, following the exact 7-step pipeline visualized in [report_02_pipeline.png](figures/generated/report_02_pipeline.png) (source: [report_02_pipeline.d2](../scripts/figures/report_02_pipeline.d2)) and scoped in [report-02-plan.md](report-02-plan.md).
 
-![Report 2 Pipeline — Group 04](figures/report_02_pipeline.png)
+![Report 2 Pipeline — Group 04](figures/generated/report_02_pipeline.png)
 
 Every file path, gene count, RefSeq accession, protein ID, and length below was **verified directly** against [group-04_deseq2_significant.tsv](../dge/group-04_deseq2_significant.tsv) and `group-project/ref/genomic.gtf` (`GCF_000498675.1`).
 
@@ -65,7 +65,7 @@ Protein IDs and lengths were verified directly against `group-project/ref/genomi
 
 > [!IMPORTANT]
 > **Screenshot & Deliverable Checklist (for `Report2_Group4.pdf`):**
-> Save (1) **Step 1 Galaxy History** (`usegalaxy.eu`, continuing straight from Report 1's Step 8 `Volcano Plot` / `Heatmap2` history) showing **Steps 9a–9d** (`Filter1` on raw `DESeq2` → `Filter1` on `genomic.gtf` → `Filter GTF by attribute values_list` → `gffread` / `bedtools getfasta`), (2) Step 2 `blastp` summary & Python-generated GO chart (**BP / MF / CC**, [go_bp_mf_cc_refseq.png](../report-02/go/go_bp_mf_cc_refseq.png)), (3) Step 4 **AlphaFold 3** structure + confidence (`pLDDT`, `PAE`, `pTM`/`ipTM`) screenshots **from all 4 members**, (4) Step 5 **MODELLER** `DOPE`/`GA341` log + **PDBsum** Ramachandran plot & G-factors *(Hoàng, optional)*, (5) Step 6 **PyMOL** 4-view renders (secondary structure, hydrophobicity, APBS electrostatics, polar contacts/H-bonds) **from all 4 members**, and (6) Step 7 **PyMOL `align`** overlay + RMSD readout *(Hoàng, optional)*.
+> Save (1) **Step 1 Galaxy History** (`usegalaxy.eu`, continuing straight from Report 1's Step 8 `Volcano Plot` / `Heatmap2` history) showing **Steps 9a–9d** (`Filter1` on raw `DESeq2` → `Filter1` on `genomic.gtf` → `Filter GTF by attribute values_list` → `gffread` / `bedtools getfasta`), (2) Step 2 `blastp` summary & Python-generated GO chart (**BP / MF / CC**, [go_bp_mf_cc_refseq.png](../report-02/figures/generated/go_bp_mf_cc_refseq.png)), (3) Step 4 **AlphaFold 3** structure + confidence (`pLDDT`, `PAE`, `pTM`/`ipTM`) screenshots **from all 4 members**, (4) Step 5 **MODELLER** `DOPE`/`GA341` log + **PDBsum** Ramachandran plot & G-factors *(Hoàng, optional)*, (5) Step 6 **PyMOL** 4-view renders (secondary structure, hydrophobicity, APBS electrostatics, polar contacts/H-bonds) **from all 4 members**, and (6) Step 7 **PyMOL `align`** overlay + RMSD readout *(Hoàng, optional)*.
 
 ---
 
@@ -168,7 +168,7 @@ uv run python3 group-project/report-02/scripts/plot_go_summary.py
 ```
 - **UniProt lookup:** `fetch_uniprot_go.py` pulls GO terms for the `101` RefSeq `WP_*` protein IDs from `refseq_protein_accessions.txt` and writes [uniprot_go_refseq.tsv](../report-02/go/uniprot_go_refseq.tsv). It matched **`93/101`** proteins (**`71`** with at least one GO term: `BP = 43`, `MF = 68`, `CC = 51`), while `8` had no UniProt entry.
 - **GO summary chart:** `plot_go_summary.py` plots the top 10 BP, MF, and CC terms as horizontal bar charts and hides one misleading Cellular Component label (*outer membrane-bounded periplasmic space*, `GO:0030288`, on `WP_023599601.1`) without changing the raw table, because *L. johnsonii* is Gram-positive.
-  - Outputs: [go_bp_mf_cc_refseq.png](../report-02/go/go_bp_mf_cc_refseq.png) and [go_bp_mf_cc_refseq.pdf](../report-02/go/go_bp_mf_cc_refseq.pdf).
+  - Outputs: [go_bp_mf_cc_refseq.png](../report-02/figures/generated/go_bp_mf_cc_refseq.png) and [go_bp_mf_cc_refseq.pdf](../report-02/figures/generated/go_bp_mf_cc_refseq.pdf).
 
 ---
 

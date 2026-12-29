@@ -236,13 +236,13 @@ Raw read quality was consistent across all 12 FASTQ files (150 bp, 51–52% GC, 
 
 Trimmomatic kept 98.94–99.35% of read pairs across all six runs, with average lengths between 148.9 and 149.6 bp. Mean Phred scores stayed between 34.9 and 36.7 across every read position after trimming, and raw Illumina universal adapter content (at most 1.43% before trimming) dropped out completely (@fig-mqc-fastqc). Per-tile quality improved from fail to pass on SRR22578513 and SRR22578514 forward reads, while staying flagged on the three MMC forward reads (SRR22578521–SRR22578523) (@fig-mqc-status). Because overall quality stayed high and mapping topped 99.6%, those small tile defects did not warrant dropping reads.
 
-![FastQC module status checks extracted from the raw and trimmed 12-file MultiQC reports. Black outlines in panel B mark the two forward-read files (SRR22578513_1 and SRR22578514_1) whose per-tile quality changed from fail to pass after trimming. Sequence length drops from pass to warn as expected once Trimmomatic trims ends.](../results/figures/multiqc_status_raw_vs_trimmed.pdf){#fig-mqc-status width=98%}
+![FastQC module status checks extracted from the raw and trimmed 12-file MultiQC reports. Black outlines in panel B mark the two forward-read files (SRR22578513_1 and SRR22578514_1) whose per-tile quality changed from fail to pass after trimming. Sequence length drops from pass to warn as expected once Trimmomatic trims ends.](../results/figures/generated/multiqc_status_raw_vs_trimmed.pdf){#fig-mqc-status width=98%}
 
-![Selected FastQC curves extracted from the MultiQC reports: (A) trimmed mean per-base Phred score (all 12 files stay between 34.9 and 36.7), (B) raw Illumina universal adapter content before trimming (peak 1.43%, well below the 5% warning line), (C) trimmed per-sequence GC content centered near the ~50.8% *E. coli* K-12 reference, and (D) trimmed sequence duplication levels.](../results/figures/multiqc_fastqc_qc.pdf){#fig-mqc-fastqc width=95%}
+![Selected FastQC curves extracted from the MultiQC reports: (A) trimmed mean per-base Phred score (all 12 files stay between 34.9 and 36.7), (B) raw Illumina universal adapter content before trimming (peak 1.43%, well below the 5% warning line), (C) trimmed per-sequence GC content centered near the ~50.8% *E. coli* K-12 reference, and (D) trimmed sequence duplication levels.](../results/figures/generated/multiqc_fastqc_qc.pdf){#fig-mqc-fastqc width=95%}
 
 HISAT2 mapped 99.62–99.77% of trimmed pairs overall (97.77–98.68% uniquely as proper pairs; @tbl-samples and @fig-mqc-align A), and featureCounts assigned 90.64–93.41% of fragments (6.55–7.88 million per sample) to the 4,651 gene rows (@fig-mqc-align B). None of the six samples stood out as an outlier.
 
-![Alignment and gene-counting summaries extracted from the HISAT2 and featureCounts MultiQC reports across all six samples: (A) HISAT2 paired-end alignment categories as percentages of read pairs, and (B) featureCounts fragment assignment categories. Unassigned fragments are mostly ambiguous overlaps, intergenic regions (no features), or multi-mapping reads.](../results/figures/multiqc_align_and_counts.pdf){#fig-mqc-align width=98%}
+![Alignment and gene-counting summaries extracted from the HISAT2 and featureCounts MultiQC reports across all six samples: (A) HISAT2 paired-end alignment categories as percentages of read pairs, and (B) featureCounts fragment assignment categories. Unassigned fragments are mostly ambiguous overlaps, intergenic regions (no features), or multi-mapping reads.](../results/figures/generated/multiqc_align_and_counts.pdf){#fig-mqc-align width=98%}
 
 ## DESeq2 Diagnostic Plots
 
@@ -265,15 +265,15 @@ DESeq2 sample-level diagnostic plots exported from Galaxy.
 
 At an adjusted *p*-value below 0.05, 2,440 genes changed by any amount (1,281 up, 1,159 down). Adding a two-fold cutoff (|log2FC| > 1) left **1,577 differentially expressed genes**: **936 upregulated** and **641 downregulated**, with 3,021 unchanged (@fig-volcano). Tightening to a four-fold cutoff (|log2FC| > 2) left 603 genes (463 up, 140 down).
 
-![Volcano plot across 4,598 tested genes (cutoffs: adjusted *p* < 0.05, |log2FC| > 1). The triangle marks *asr*, whose adjusted *p*-value underflowed to zero in floating-point arithmetic and is plotted above the next smallest gene (*cysW*, $7.05 \times 10^{-119}$).](../results/figures/volcano_mmc_vs_water.pdf){#fig-volcano width=84%}
+![Volcano plot across 4,598 tested genes (cutoffs: adjusted *p* < 0.05, |log2FC| > 1). The triangle marks *asr*, whose adjusted *p*-value underflowed to zero in floating-point arithmetic and is plotted above the next smallest gene (*cysW*, $7.05 \times 10^{-119}$).](../results/figures/generated/volcano_mmc_vs_water.pdf){#fig-volcano width=84%}
 
 The MA plot (@fig-ma) checks two common pitfalls. First, the two abundant non-coding RNAs flagged by FastQC did not change between groups: *ssrA* (mean count 1,061,711; log2FC +0.05; adjusted *p* = 0.833) and *rnpB* (mean count 172,747; log2FC −0.11; adjusted *p* = 0.622). Second, unshrunken fold changes swing wildly at very low read counts (mean count below 20). Every single gene in the Top 10 upregulated list sorted strictly by fold change (*ompG* down to *matA*) had a mean count between 7.3 and 18.0, whereas the Top 10 sorted by adjusted *p*-value all sat between 629 and 34,326.
 
-![MA plot of mean normalized counts against unshrunken log2 fold change. The shaded left zone (mean count < 20) holds noisy low-count outliers such as *ompG* and *ydiN*. Abundant ncRNAs *ssrA* and *rnpB* stay close to zero.](../results/figures/fig1_ma_expression_bias.pdf){#fig-ma width=84%}
+![MA plot of mean normalized counts against unshrunken log2 fold change. The shaded left zone (mean count < 20) holds noisy low-count outliers such as *ompG* and *ydiN*. Abundant ncRNAs *ssrA* and *rnpB* stay close to zero.](../results/figures/generated/fig1_ma_expression_bias.pdf){#fig-ma width=84%}
 
 Breaking the 1,577 changed genes down by size shows a clear tilt toward strong activation (@fig-biotype). Moderate changes (2× to 4×) were roughly even (473 up vs. 501 down), while larger changes leaned heavily up (4× to 16×: 350 vs. 129; above 16×: 113 vs. 11). Most changed genes coded for proteins (1,451 of 1,577, or 92.0%), with smaller groups of pseudogenes (58), tRNAs (49), ncRNAs (18), and one rRNA.
 
-![Breakdown of the 1,577 changed genes by (A) fold-change tier and direction, and (B) gene biotype.](../results/figures/fig3_deg_magnitude_biotype.pdf){#fig-biotype width=90%}
+![Breakdown of the 1,577 changed genes by (A) fold-change tier and direction, and (B) gene biotype.](../results/figures/generated/fig3_deg_magnitude_biotype.pdf){#fig-biotype width=90%}
 
 ## Top 10 Upregulated and Downregulated Genes
 
@@ -330,7 +330,7 @@ All six standard SOS response genes climbed strongly after MMC treatment (@tbl-s
 
 This pattern fits how MMC kills bacteria. When crosslinks stop replication forks, single-stranded DNA builds up and coats RecA. Active RecA then triggers LexA to cut itself, switching on repair enzymes (*recN*, *recA*), error-prone bypass polymerases (*dinB*, *umuC*, *umuD*), a division brake (*sulA*), and a dormancy toxin (*tisB*).
 
-![Diverging lollipop plot comparing induced SOS genes (orange) with repressed acid-stress, sulfur uptake, and *ydgU* genes (blue).](../results/figures/fig2_sos_vs_repressed_responses.pdf){#fig-lollipop width=90%}
+![Diverging lollipop plot comparing induced SOS genes (orange) with repressed acid-stress, sulfur uptake, and *ydgU* genes (blue).](../results/figures/generated/fig2_sos_vs_repressed_responses.pdf){#fig-lollipop width=90%}
 
 ## AlphaFold 3 Models and Confidence
 

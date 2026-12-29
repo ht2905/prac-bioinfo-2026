@@ -4,9 +4,9 @@ Reads:  lectures/lecture-06/results/qc/l06_multiqc_report.html
         lectures/lecture-06/results/qc/trimmed/l06_trimmed_multiqc_report.html
         lectures/lecture-06/results/align/l06_hisat2_multiqc_report.html
         lectures/lecture-06/results/counts/l06_featurecounts_multiqc_report.html
-Writes: lectures/lecture-06/results/figures/multiqc_status_raw_vs_trimmed.{pdf,png}
-        lectures/lecture-06/results/figures/multiqc_fastqc_qc.{pdf,png}
-        lectures/lecture-06/results/figures/multiqc_align_and_counts.{pdf,png}
+Writes: lectures/lecture-06/results/figures/generated/multiqc_status_raw_vs_trimmed.{pdf,png}
+        lectures/lecture-06/results/figures/generated/multiqc_fastqc_qc.{pdf,png}
+        lectures/lecture-06/results/figures/generated/multiqc_align_and_counts.{pdf,png}
 """
 
 from pathlib import Path
@@ -24,7 +24,7 @@ import numpy as np
 
 
 L06_DIR = Path(__file__).resolve().parent.parent.parent
-OUT_DIR = L06_DIR / "results/figures"
+OUT_DIR = L06_DIR / "results/figures/generated"
 STYLE_PATH = Path.home() / ".gemini/config/skills/scientific-figures/resources/pub_journal.mplstyle"
 
 RAW_HTML = L06_DIR / "results/qc/l06_multiqc_report.html"

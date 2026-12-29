@@ -2,7 +2,7 @@
 
 This section continues directly from the RNA-seq differential expression workflow in Report 1 (`PRJNA964723`, RefSeq `GCF_000498675.1`). Figure 1 summarizes the five-step pipeline from DEG filtering through functional annotation, 3D structure prediction, and PyMOL visualization.
 
-![Figure 1. End-to-end Group 04 workflow for Lab Report 2, showing execution modes across the four group members.](figures/report_02_pipeline.png)
+![Figure 1. End-to-end Group 04 workflow for Lab Report 2, showing execution modes across the four group members.](figures/generated/report_02_pipeline.png)
 
 ## 2.1 Dataset and Execution Split
 
@@ -111,7 +111,7 @@ To summarize the roles of our `101` differentially expressed proteins, we used t
 1. **`fetch_uniprot_go.py`** looks up the `101` RefSeq protein IDs (`WP_*`) from `ClusteredNR` in UniProt and saves the results to `uniprot_go_refseq.tsv`. It matched **`93/101`** proteins (`87` *L. johnsonii* N6.2, `5` *L. johnsonii* La1/NCC 533, and `1` *L. johnsonii*; `88` unreviewed TrEMBL and `5` reviewed Swiss-Prot entries). Of those `93`, **`71`** had at least one GO term across Biological Process (`43`), Molecular Function (`68`), and Cellular Component (`51`), while `8` had no UniProt entry.
 2. **`plot_go_summary.py`** plots the top 10 terms for Biological Process, Molecular Function, and Cellular Component as horizontal bar charts (`go_bp_mf_cc_refseq.png` and `go_bp_mf_cc_refseq.pdf`). It hides one misleading Cellular Component label from the plot without touching the raw table: *outer membrane-bounded periplasmic space* (`GO:0030288`), inherited from penicillin-binding protein 1A (`WP_023599601.1`), which does not fit a Gram-positive bacterium like *L. johnsonii*.
 
-![Figure 13. Top 10 Gene Ontology terms across Biological Process, Molecular Function, and Cellular Component for the 93/101 RefSeq protein DEGs mapped to UniProt (71 with GO annotations).](../report-02/go/go_bp_mf_cc_refseq.png)
+![Figure 13. Top 10 Gene Ontology terms across Biological Process, Molecular Function, and Cellular Component for the 93/101 RefSeq protein DEGs mapped to UniProt (71 with GO annotations).](../report-02/figures/generated/go_bp_mf_cc_refseq.png)
 
 Out of the 101 protein-coding DEGs, 93 matched an entry in UniProt and 71 had at least one Gene Ontology (GO) label. Those labels split the proteins into three questions: what pathway they work in (Biological Process), what job the protein itself does (Molecular Function), and where it sits in the cell (Cellular Component).
 

@@ -62,3 +62,5 @@ prac-bioinfo-2026/
 - [workflow-guide.md](lectures/lecture-06/workflow-guide.md) — Lecture 06 E. coli MMC vs. water workflow guide
 - [Case_Study_TranQuocHoang_BTBTWE24036.pdf](lectures/lecture-06/report/out/Case_Study_TranQuocHoang_BTBTWE24036.pdf) — Lecture 06 illustrated report PDF
 - [lecture-06_report.pdf](lectures/lecture-06/report/out/lecture-06_report.pdf) — Lecture 06 concise report PDF
+
+> Script-generated figures write to `figures/generated/` and compiled PDFs write to `build/` (both gitignored via `**/figures/generated/` and `**/build/`). Rebuild them from the source scripts and `.qmd` files; static inputs and raw data stay tracked.
