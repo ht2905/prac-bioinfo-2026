@@ -71,11 +71,11 @@ Each `model_0.cif` structure was rendered in PyMOL at a locked camera orientatio
 
 All 12 raw FASTQ files showed uniform base quality across 150 bp and 51–52% GC content, matching the ~50.8% *E. coli* K-12 MG1655 genome. Routine bacterial RNA-seq flags appeared in `FastQC`—high sequence duplication (75.3–83.7% duplicates), 5' hexamer priming bias (`Per Base Sequence Content`), and overrepresented non-coding RNAs—alongside minor 3' Illumina adapter read-through (~1.1–1.5% at read ends) and `Per Tile Sequence Quality` failures on two water R1 files (`SRR22578513`, `SRR22578514`). `Trimmomatic` retained 98.94–99.25% of read pairs (@tbl-samples), reduced adapter content below 0.1% in every file, kept mean Phred scores above Q34 across the full read length, and cleared the R1 tile-quality flags (@fig-multiqc-qc).
 
-![MultiQC quality-control summary extracted from the raw and post-Trimmomatic Galaxy MultiQC reports: (A) post-trim per-base mean Phred quality across all 12 files, (B) raw 3' Illumina Universal Adapter content removed to <0.1% after trimming, and (C) post-trim FastQC module status checks across all 12 files.](../results/figures/fig_multiqc_qc.png){#fig-multiqc-qc width=96%}
+![Galaxy MultiQC quality-control plots: post-trim FastQC mean per-base Phred quality across all 12 files (top) and raw 3' Illumina Universal Adapter content removed to <0.1% after Trimmomatic (bottom).](../results/figures/fig_multiqc_qc.png){#fig-multiqc-qc width=96%}
 
 `HISAT2` aligned 99.21–99.72% of trimmed read pairs across the six libraries, mostly as uniquely mapped concordant pairs, and `featureCounts` assigned 90.79–92.62% of fragments (5.73–7.73 million per sample) to RefSeq `gene` features (@fig-multiqc-align). Unassigned fragments were mainly ambiguous overlaps between adjacent or antisense bacterial genes and intergenic reads (`No features`), both expected in dense prokaryotic genomes.
 
-![MultiQC alignment and counting summaries from Galaxy: (A) HISAT2 paired-end alignment breakdown with overall alignment percentages and (B) featureCounts fragment assignment breakdown with percentages of assigned fragments.](../results/figures/fig_multiqc_align_counts.png){#fig-multiqc-align width=96%}
+![Galaxy MultiQC alignment and counting plots: HISAT2 paired-end alignment breakdown (top) and featureCounts fragment assignment breakdown (bottom) across all six samples.](../results/figures/fig_multiqc_align_counts.png){#fig-multiqc-align width=96%}
 
 ## `DESeq2` Diagnostics and Quality Checks
 
