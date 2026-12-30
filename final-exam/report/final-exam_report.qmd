@@ -14,19 +14,23 @@ format:
 
 # Introduction and Research Questions
 
-Fluoroquinolones kill bacteria by trapping type II topoisomerases—DNA gyrase (*gyrA*/*gyrB*) and topoisomerase IV (*parC*/*parE*)—on cleaved DNA, which stalls replication forks and introduces double-strand breaks. This report analyzes the transcriptomic and structural response of *Escherichia coli* K-12 MG1655 to ciprofloxacin using the nine-antibiotic RNA-seq dataset of Bie et al. (BioProject PRJNA910221, GEO GSE220559) [@bie2023comparative].
+Fluoroquinolones trap bacterial type II topoisomerases—DNA gyrase (*gyrA*/*gyrB*) and topoisomerase IV (*parC*/*parE*)—on cleaved DNA, stalling replication forks and producing double-strand breaks. This report examines the *Escherichia coli* K-12 MG1655 response to ciprofloxacin using the nine-antibiotic RNA-seq dataset of Bie et al. (PRJNA910221, GSE220559) [@bie2023comparative].
 
-**What is the case?** The case study examines *E. coli* K-12 MG1655 exposed to ciprofloxacin (CIP) compared with an untreated vehicle control.
+**What is the case?** *E. coli* K-12 MG1655 exposed to ciprofloxacin (CIP) versus an untreated vehicle control.
 
-**What is being compared?** Three ciprofloxacin-treated biological replicates (SRR22578533, SRR22578534, SRR22578536) were compared against three sterile water controls (SRR22578513, SRR22578514, SRR22578515). In the original study, only erythromycin and chloramphenicol were dissolved in ethanol, whereas ciprofloxacin and the other six antibiotics were dissolved in sterile double-distilled water [@bie2023comparative]. Using water as the reference prevents ethanol-induced solvent stress from confounding the antibiotic signature.
+**What is being compared?** Three ciprofloxacin replicates (SRR22578533, SRR22578534, SRR22578536) against three sterile water controls (SRR22578513–SRR22578515). In the source study, only erythromycin and chloramphenicol were dissolved in ethanol, while ciprofloxacin was dissolved in sterile water [@bie2023comparative]; using water avoids confounding drug effects with ethanol stress.
 
-**How does ciprofloxacin change gene expression, and which cellular responses accompany that change?** Because fluoroquinolones trigger direct chromosomal damage, ciprofloxacin was expected to activate the LexA-controlled SOS DNA-repair regulon together with broader stress-response and metabolic adjustments. After identifying differentially expressed genes (DEGs) in Galaxy, one upregulated protein (MarA) and one downregulated protein (CysH) were modeled with AlphaFold 3 and visualized in PyMOL to connect expression shifts to protein surface chemistry.
+**How does ciprofloxacin change gene expression, and which cellular responses accompany that change?** Because ciprofloxacin causes chromosomal breaks, it was expected to induce the LexA-controlled SOS DNA-repair regulon alongside stress-tolerance and metabolic shifts. One upregulated protein (MarA) and one downregulated protein (CysH) were modeled in AlphaFold 3 and analyzed in PyMOL to connect expression changes to protein surface properties.
 
 # Materials and Methods
 
-## Dataset and Reference Genome
+## Dataset, Reference Genome, and Galaxy History
 
-All six runs are paired-end Illumina HiSeq 2500 libraries (2 × 150 bp; 6.29–8.26 million raw read pairs per sample; 5.76 GB total gzipped). Reads were imported into Galaxy (usegalaxy.eu) with `fasterq-dump` as a single paired-end collection (@tbl-samples). The *E. coli* K-12 MG1655 reference genome (`GCF_000005845.2_ASM584v2_genomic.fna`, chromosome NC_000913.3) and RefSeq GTF annotation (`genomic.gtf`) were retrieved via NCBI Datasets Genomes. GTF format was used instead of GFF3 because featureCounts and Galaxy's Annotate DESeq2/DEXSeq tool parse standard GTF key-value attributes (`gene_id`, `gene`, `gene_biotype`) cleanly without hierarchy mismatches. Both single-element collections were collapsed into individual datasets prior to alignment and counting.
+All six runs are paired-end Illumina HiSeq 2500 libraries (2 × 150 bp; 6.29–8.26M raw pairs; 5.76 GB gzipped) processed end-to-end on `usegalaxy.eu` (@fig-history, @tbl-samples). Reads were fetched with `fasterq-dump`, and the *E. coli* K-12 MG1655 reference (`GCF_000005845.2`, `NC_000913.3`) FASTA and RefSeq GTF (`genomic.gtf`) were retrieved via NCBI Datasets Genomes (@fig-step0). GTF format was selected over GFF3 so `featureCounts` and `Annotate DESeq2/DEXSeq` read `gene_id`, `gene`, and `gene_biotype` directly without hierarchy mismatches.
+
+![Complete Galaxy history from raw SRA retrieval through Volcano Plot (panels A–E, top to bottom).](../results/figures/plates/plate_01_galaxy_history.png){#fig-history width=98%}
+
+![Step 0 input retrieval in Galaxy: (A) fasterq-dump SRA accession list and (B–C) NCBI Datasets Genomes retrieval of *E. coli* K-12 MG1655 (`GCF_000005845.2`) FASTA and GTF.](../results/figures/plates/plate_02_step0_inputs.png){#fig-step0 width=98%}
 
 | SRR | GEO | Group | Raw | Trimmed | Align | Assigned |
 | :--- | :--- | :--- | ---: | ---: | :---: | ---: |
@@ -41,65 +45,73 @@ All six runs are paired-end Illumina HiSeq 2500 libraries (2 × 150 bp; 6.29–8
 
 ## Quality Control, Trimming, Alignment, and Counting
 
-Before running FastQC and MultiQC (v1.35), the paired-end collection was flattened on a side branch with underscore-joined identifiers (`SRR22578513_forward`, etc.). Flattening before FastQC prevents MultiQC from overwriting all 12 files into two generic `forward`/`reverse` rows while keeping the paired collection intact for downstream tools.
+The paired collection was flattened on a side branch before FastQC so MultiQC (v1.35) kept all 12 sample files distinct instead of overwriting them into two `forward`/`reverse` rows (@fig-step1). Trimmomatic (0.42+galaxy1) clipped TruSeq3-PE-2 adapters and trimmed low-quality ends (`LEADING:3`, `TRAILING:3`, `SLIDINGWINDOW:4:15`, `MINLEN:36`; @fig-step2), followed by post-trim FastQC and MultiQC on the flattened paired output (@fig-step3).
 
-Reads were trimmed with Trimmomatic (0.42+galaxy1) using TruSeq3-PE-2 adapter clipping followed by `LEADING:3`, `TRAILING:3`, `SLIDINGWINDOW:4:15`, and `MINLEN:36`. Placing `LEADING:3` and `TRAILING:3` before the sliding window trims low-quality read ends first without discarding intact reads, and `MINLEN:36` removes short fragments prone to ambiguous mapping. Only paired surviving reads were carried forward so fragment insert lengths remained synchronized.
+![Step 1 raw read QC in Galaxy: (A) Flatten collection, (B) FastQC, and (C–D) MultiQC parameters.](../results/figures/plates/plate_03_step1_raw_qc_params.png){#fig-step1 width=98%}
 
-Trimmed pairs were aligned with HISAT2 (2.2.3+galaxy1) [@kim2019hisat2] using Reverse (RF) strandedness and spliced alignment disabled (`--no-spliced-alignment`; @fig-hisat-fc). Disabling spliced alignment is essential for bacterial RNA-seq: *E. coli* lacks spliceosomal introns, and leaving splicing enabled permits false gapped alignments across repetitive sequences. Fragment counts were generated with featureCounts (2.1.1+galaxy4) [@liao2014featurecounts] in reverse-stranded paired-end mode (`-s 2`, `-p --countReadPairs`, both mates aligned, chimeras excluded), counting on GTF feature type `gene` grouped by `gene_id` (@fig-hisat-fc). Empirical testing on this library confirmed reverse-stranded chemistry (~97% strand specificity) and showed that counting on `exon` retains only 216 rows in the RefSeq bacterial GTF, whereas `gene` preserves all 4,651 annotated loci (4,290 protein-coding, 145 pseudogenes, 107 ncRNAs, 86 tRNAs, 22 rRNAs, and 1 tmRNA [*ssrA*]).
+![Step 2 Trimmomatic (0.42+galaxy1) adapter clipping and quality-trimming parameters (panels A–D).](../results/figures/plates/plate_04_step2_trimmomatic.png){#fig-step2 width=98%}
 
-![Key bacterial RNA-seq parameter settings in Galaxy: HISAT2 (2.2.3+galaxy1) spliced-alignment toggle (left, `--no-spliced-alignment`) and featureCounts (2.1.1+galaxy4) reverse-strand, `gene`, and `gene_id` settings (right).](../results/figures/fig_galaxy_params.png){#fig-hisat-fc width=98%}
+![Step 3 post-trim QC in Galaxy: (A) Flatten collection, (B) FastQC, and (C–D) MultiQC parameters.](../results/figures/plates/plate_05_step3_trimmed_qc_params.png){#fig-step3 width=98%}
+
+Trimmed pairs were aligned with HISAT2 (2.2.3+galaxy1) [@kim2019hisat2] in `Reverse (RF)` mode with spliced alignment disabled (`--no-spliced-alignment`) because *E. coli* lacks introns and enabling splicing risks false gapped alignments across repeats (@fig-step4). Fragments were counted with featureCounts (2.1.1+galaxy4) [@liao2014featurecounts] in reverse-stranded paired-end mode (`-s 2`, `-p --countReadPairs`, both mates aligned, chimeras excluded) on GTF feature `gene` grouped by `gene_id` (@fig-step5); counting on `exon` keeps only 216 loci in RefSeq bacterial GTFs, whereas `gene` retains all 4,651 annotated genes. Alignment and counting summaries were aggregated in MultiQC (@fig-step45-mqc).
+
+![Step 4 HISAT2 (2.2.3+galaxy1) alignment parameters including Reverse (RF) strandedness and disabled spliced alignment (panels A–E).](../results/figures/plates/plate_06_step4_hisat2_params.png){#fig-step4 width=98%}
+
+![Step 5 featureCounts (2.1.1+galaxy4) parameters for reverse-stranded paired-end gene counting (panels A–C).](../results/figures/plates/plate_07_step5_featurecounts_params.png){#fig-step5 width=98%}
+
+![MultiQC setup for alignment and counting summaries: (A–B) HISAT2 MultiQC and (C–D) featureCounts MultiQC.](../results/figures/plates/plate_08_multiqc_align_fc_params.png){#fig-step45-mqc width=98%}
 
 ## Differential Expression and Galaxy Post-Processing
 
-The six-sample featureCounts collection was split with Filter collection using a three-line CIP accession list (SRR22578533, SRR22578534, SRR22578536), sending CIP replicates to factor level 1 (`cip`) and water controls to factor level 2 (`water`) in DESeq2 (2.11.40.8+galaxy7) [@love2014deseq2] (@fig-deseq-params). Putting `cip` first sets positive $\log_2\text{FC}$ to represent upregulation under ciprofloxacin. Fold-change shrinkage was kept off (`none`) to preserve all seven standard output columns (`gene_id`, `baseMean`, `log2FoldChange`, `lfcSE`, `stat`, `pvalue`, `padj`) for downstream Galaxy filtering, and `alpha_ma` was set to 0.05 to match the adjusted *p*-value cutoff.
+The six-sample count collection was split by CIP accession list (`SRR22578533`, `SRR22578534`, `SRR22578536`) into factor level 1 (`cip`) and level 2 (`water`) in DESeq2 (2.11.40.8+galaxy7) [@love2014deseq2], so positive $\log_2\text{FC}$ indicates upregulation under ciprofloxacin (@fig-step6). Fold-change shrinkage stayed off (`none`) to preserve all seven standard output columns for downstream Galaxy tools, with `alpha_ma` set to 0.05.
 
-![Galaxy DESeq2 (2.11.40.8+galaxy7) factor configuration assigning ciprofloxacin replicates to level 1 (cip) and water controls to level 2 (water).](../screenshots/step-6b_deseq2-params-01.png){#fig-deseq-params width=88%}
+![Step 6 differential expression setup in Galaxy: (A–B) CIP accession list and Filter collection split, and (C–F) DESeq2 (2.11.40.8+galaxy7) parameters.](../results/figures/plates/plate_09_step6_deseq2_params.png){#fig-step6 width=98%}
 
-Downstream annotation, filtering, ranking, and volcano plotting ran in Galaxy using four standard tools (@fig-galaxy-hist). Annotate DESeq2/DEXSeq (1.1.0+galaxy1) appended `gene_biotype` and `gene` symbols from `genomic.gtf` by `gene_id` (tracking by `gene_id` avoids collisions such as *insI2*, which maps to both `b4708` and `b1404`). Rows with `NA` `padj` were removed with Filter1 (`c7 != 'NA'`), and significant DEGs were split at padj < 0.05 and $|\log_2\text{FC}| > 1$ ($\ge$ 2-fold change). Both DEG lists were sorted by ascending padj (ties broken by $|\log_2\text{FC}|$) using general numeric sort (`-g`) to handle scientific notation properly.
+Post-DESeq2 processing used four Galaxy tools: Annotate DESeq2/DEXSeq (`1.1.0+galaxy1`, appending `gene_biotype` and `gene` by `gene_id` to avoid duplicate symbol collisions such as *insI2*), Filter1 (dropping `NA` padj, then splitting at padj < 0.05 and $|\log_2\text{FC}| > 1$; @fig-step7ab), Sort (general numeric `-g` by ascending padj then $|\log_2\text{FC}|$; @fig-step7c), and Volcano Plot (@fig-step7d).
 
-![Completed Galaxy history showing the split count collections (174, 178), DESeq2 outputs (179–181), annotated and filtered DEG tables (182–185), sorted top-gene tables (186–187), and volcano plot (188).](../screenshots/galaxy-history-01.png){#fig-galaxy-hist width=28%}
+![Step 7a–7b Galaxy annotation and filtering: (A–B) Annotate DESeq2/DEXSeq parameters and (C–E) Filter1 runs for tested, upregulated, and downregulated genes.](../results/figures/plates/plate_10_step7ab_annotate_filter.png){#fig-step7ab width=98%}
+
+![Step 7c Galaxy Sort parameters for ranking upregulated (panels A–C) and downregulated (panels D–F) DEGs by padj and log2FC.](../results/figures/plates/plate_11_step7c_sort_params.png){#fig-step7c width=98%}
+
+![Step 7d Galaxy Volcano Plot parameters (panels A–C).](../results/figures/plates/plate_12_step7d_volcano_params.png){#fig-step7d width=98%}
 
 ## AlphaFold 3 Modeling and PyMOL Structural Analysis
 
-One upregulated protein (MarA, `b1531`, UniProt P0ACH5, 127 aa) and one downregulated protein (CysH, `b2762`, UniProt P17854, 244 aa) were selected from the `padj`-ranked `protein_coding` DEGs based on high expression (`baseMean > 900`), cytoplasmic solubility, and compact domain size suitable for aqueous electrostatics. Full-length canonical *E. coli* K-12 sequences were retrieved from UniProtKB/Swiss-Prot and predicted as single-chain monomers on AlphaFold Server (AlphaFold 3) [@abramson2024alphafold3]. Global confidence (`pTM`, `ranking_score`, `fraction_disordered`, `has_clash`) was taken from `summary_confidences_0.json`, predicted aligned error (PAE) from `full_data_0.json`, and per-residue C$\alpha$ `pLDDT` from `model_0.cif`.
+Canonical *E. coli* K-12 sequences for MarA (`b1531`, UniProt P0ACH5, 127 aa) and CysH (`b2762`, UniProt P17854, 244 aa) were inspected on UniProtKB/Swiss-Prot (@fig-uniprot-mara, @fig-uniprot-cysh) and modeled as single-chain monomers on AlphaFold Server (AlphaFold 3) [@abramson2024alphafold3] (@fig-af3-submit). Each `model_0.cif` structure was rendered in PyMOL at a locked orientation across three views: DSSP secondary structure, Eisenberg (1984) molecular-surface hydrophobicity [@eisenberg1984analysis], and APBS electrostatic potential [@jurrus2018apbs] from `pdb2pqr` (`PARSE`, pH 7.4) with linear Poisson–Boltzmann (`lpbe`, `pdie = 2.0`, `sdie = 78.54`, 298.15 K, 0.15 M NaCl) contoured from −5 to +5 $k_B T/e$ on the protonated `.pqr` surface. Including 0.15 M salt accounts for physiological ionic screening, and a fixed symmetric scale keeps charge surfaces directly comparable across proteins.
 
-Each `model_0.cif` structure was rendered in PyMOL at a locked camera orientation across three views: DSSP secondary structure cartoon, Eisenberg (1984) hydrophobicity [@eisenberg1984analysis] on the molecular surface (`color_h.py` rank scale, Arg −2.53 to Ile +1.38), and Poisson–Boltzmann electrostatic potential computed with `pdb2pqr` (`--ff=PARSE --with-ph=7.4`) and `APBS` [@jurrus2018apbs] (`lpbe`, `pdie = 2.0`, `sdie = 78.54`, 298.15 K, physiological 0.15 M NaCl). Mapping the `.dx` potential onto the protonated `.pqr` surface with 0.15 M salt accounts for physiological protonation and Debye ionic screening, and using a fixed symmetric scale (−5 to +5 $k_B T / e$) keeps surface charge comparisons consistent between proteins.
+![Step 8 UniProtKB/Swiss-Prot inspection of upregulated MarA (P0ACH5): (A) function, (B) sequence features, and (C) experimental structure preview.](../results/figures/plates/plate_14_step8_uniprot_mara.png){#fig-uniprot-mara width=98%}
+
+![Step 8 UniProtKB/Swiss-Prot inspection of downregulated CysH (P17854): (A) function, (B) catalytic reaction, (C) kinetics, (D) active site, (E) sequence features, and (F–G) PDB structure summary.](../results/figures/plates/plate_15_step8_uniprot_cysh.png){#fig-uniprot-cysh width=98%}
+
+![Step 9 AlphaFold Server job submission for (A) MarA (P0ACH5), (B) CysH (P17854), and (C) completed queue status.](../results/figures/plates/plate_16_step9_af3_submit.png){#fig-af3-submit width=98%}
 
 # Results and Discussion
 
 ## Read Quality, Alignment, and Counting
 
-All 12 raw FASTQ files showed uniform base quality across 150 bp and 51–52% GC content, matching the ~50.8% *E. coli* K-12 MG1655 genome. Routine bacterial RNA-seq flags appeared in `FastQC`—high sequence duplication (75.3–83.7% duplicates), 5' hexamer priming bias (`Per Base Sequence Content`), and overrepresented non-coding RNAs—alongside minor 3' Illumina adapter read-through (~1.1–1.5% at read ends) and `Per Tile Sequence Quality` failures on two water R1 files (`SRR22578513`, `SRR22578514`). `Trimmomatic` retained 98.94–99.25% of read pairs (@tbl-samples), reduced adapter content below 0.1% in every file, kept mean Phred scores above Q34 across the full read length, and cleared the R1 tile-quality flags (@fig-multiqc-qc).
+Raw FASTQ files showed uniform base quality across 150 bp and 51–52% GC content (close to the ~50.8% *E. coli* MG1655 genome), with routine bacterial RNA-seq flags (high duplication, 5' hexamer bias, overrepresented ncRNAs) plus minor 3' Illumina adapter read-through (~1.1–1.5%). Trimmomatic retained 98.9–99.3% of pairs (@tbl-samples), reduced adapter content below 0.1% in all 12 files, kept mean Phred scores above Q34, and cleared R1 tile-quality flags on `SRR22578513` and `SRR22578514` (@fig-multiqc-qc).
 
-![Galaxy MultiQC quality-control plots: post-trim FastQC mean per-base Phred quality across all 12 files (top) and raw 3' Illumina Universal Adapter content removed to <0.1% after Trimmomatic (bottom).](../results/figures/fig_multiqc_qc.png){#fig-multiqc-qc width=96%}
+![Galaxy MultiQC quality-control plots: post-trim FastQC mean per-base Phred quality across all 12 files (top) and raw 3' Illumina Universal Adapter content removed to <0.1% after Trimmomatic (bottom).](../results/figures/fig_multiqc_qc.png){#fig-multiqc-qc width=94%}
 
-`HISAT2` aligned 99.21–99.72% of trimmed read pairs across the six libraries, mostly as uniquely mapped concordant pairs, and `featureCounts` assigned 90.79–92.62% of fragments (5.73–7.73 million per sample) to RefSeq `gene` features (@fig-multiqc-align). Unassigned fragments were mainly ambiguous overlaps between adjacent or antisense bacterial genes and intergenic reads (`No features`), both expected in dense prokaryotic genomes.
+HISAT2 aligned 99.21–99.72% of trimmed pairs across the six libraries (predominantly uniquely concordant pairs), and featureCounts assigned 90.79–92.62% of fragments (5.73–7.73M per sample) to RefSeq `gene` loci (@fig-multiqc-align).
 
-![Galaxy MultiQC alignment and counting plots: HISAT2 paired-end alignment breakdown (top) and featureCounts fragment assignment breakdown (bottom) across all six samples.](../results/figures/fig_multiqc_align_counts.png){#fig-multiqc-align width=96%}
+![Galaxy MultiQC alignment and counting plots: HISAT2 paired-end alignment breakdown (top) and featureCounts fragment assignment breakdown (bottom) across all six samples.](../results/figures/fig_multiqc_align_counts.png){#fig-multiqc-align width=94%}
 
-## `DESeq2` Diagnostics and Quality Checks
+## DESeq2 Diagnostics and Global Differential Expression
 
-Because the experiment has six samples ($n \le 30$), Galaxy `DESeq2` applied the regularized log (`rlog`) transformation for sample clustering. On the PCA plot (@fig-deseq-diag), PC1 explained 88% of variance and separated `water` from `cip` cleanly. PC2 explained 8% of variance and reflected within-group spread driven by `water` replicate 2 (`SRR22578514`). Although `cip` replicate 3 (`SRR22578533`) had ~15–24% fewer raw pairs than the other samples (6.29M pairs), it clustered tightly with `SRR22578534` and `SRR22578536` in both PCA and the sample-distance heatmap, confirming that library depth did not distort the ciprofloxacin group.
+With six samples ($n \le 30$), Galaxy DESeq2 used `rlog` transformation for clustering. PC1 explained 88% of variance and cleanly separated `water` from `cip`; PC2 (8%) captured within-control spread from `SRR22578514`, while the shallower `cip` replicate 3 (`SRR22578533`, 6.29M pairs) clustered tightly with `SRR22578534` and `SRR22578536` (@fig-deseq-diag).
 
-![Galaxy DESeq2 (2.11.40.8+galaxy7) sample-level diagnostics for ciprofloxacin (cip) versus water: rlog PCA plot (left; PC1 88%, PC2 8%) and sample-to-sample distance heatmap (right).](../results/figures/fig_deseq2_diagnostics.png){#fig-deseq-diag width=96%}
+![Galaxy DESeq2 (2.11.40.8+galaxy7) sample-level diagnostics: rlog PCA plot (left; PC1 88%, PC2 8%) and sample-to-sample distance heatmap (right).](../results/figures/fig_deseq2_diagnostics.png){#fig-deseq-diag width=94%}
 
-Of the 4,651 annotated genes, 4,599 were tested and 52 returned `NA` for `padj`: 48 had zero counts in all samples, 4 were flagged as Cook's-distance replicate outliers (*prpB* `b0331`, *prpC* `b0333`, *prpD* `b0334`, *prpE* `b0335`; `baseMean` 1,259–6,363, $\log_2\text{FC}$ −5.61 to −7.91, visible as four gray high-mean points in @fig-deseq-ma), and 0 were removed by independent filtering. The raw *p*-value histogram spiked sharply near zero over a flat uniform tail across 0.2–1.0 (@fig-deseq-ma), consistent with a well-calibrated Wald test under broad transcriptional remodeling.
+Of 4,651 annotated genes, 4,599 were tested and 52 had `NA` padj: 48 all-zero genes, 4 Cook's-distance outliers (*prpB* `b0331`, *prpC* `b0333`, *prpD* `b0334`, *prpE* `b0335`; visible as four gray high-mean points on the MA plot), and 0 independently filtered. Dispersion fit smoothly across mean counts, and the raw *p*-value histogram spiked near zero over a flat null tail across 0.2–1.0 (@fig-deseq-ma).
 
-![Galaxy DESeq2 MA plot of mean normalized counts versus unshrunken log2FC at alpha = 0.05 (left) and raw p-value distribution for cip versus water (right).](../results/figures/fig_deseq2_ma_pval.png){#fig-deseq-ma width=96%}
+![Galaxy DESeq2 gene-level diagnostics: (A) dispersion estimates, (B) MA plot at alpha = 0.05, and (C) raw p-value histogram.](../results/figures/plates/plate_13_deseq2_disp_ma_pval.png){#fig-deseq-ma width=98%}
 
-## Global Differential Expression
+At padj < 0.05, 2,877 genes changed at any fold change (1,478 up, 1,399 down). Filtering at $|\log_2\text{FC}| > 1$ ($\ge$ 2-fold) yielded **1,727 DEGs** (**1,003 upregulated**, **724 downregulated**; @fig-volcano), of which 1,569 (90.9%) were protein-coding, alongside 63 pseudogenes, 57 tRNAs, 36 ncRNAs, 1 tmRNA (*ssrA*), and 1 rRNA. At $|\log_2\text{FC}| > 2$ ($\ge$ 4-fold), 668 DEGs remained (494 up, 174 down). These totals are somewhat lower than the 2,312 DEGs (1,177 up, 1,135 down) in Table 1 of Bie et al. [@bie2023comparative] due to pipeline differences, while matching the global scale and upward skew. Because shrinkage was off, low-count bias was checked: sorting strictly by $\log_2\text{FC}$ pulled in low-count genes (`baseMean` 5.6–15.3: *ydeS*, *gfcC*, *ydiN*, *yghT*), whereas ranking by padj kept every top-10 gene at `baseMean` $\ge$ 924.9.
 
-At `padj < 0.05`, 2,877 genes changed significantly at any fold change (1,478 upregulated, 1,399 downregulated). Applying the $|\log_2\text{FC}| > 1$ ($\ge$ 2-fold) filter yielded **1,727 significant DEGs**: **1,003 upregulated** and **724 downregulated** (@fig-volcano). At a stricter 4-fold threshold ($|\log_2\text{FC}| > 2$), 668 DEGs remained (494 upregulated, 174 downregulated), showing that strong expression shifts skewed toward induction. By RefSeq biotype, 1,569 of the 1,727 DEGs (90.9%) were `protein_coding`, along with 63 `pseudogene`, 57 `tRNA`, 36 `ncRNA`, 1 `other` (*ssrA*), and 1 `rRNA`.
-
-These totals are somewhat lower than the 2,312 DEGs (1,177 up, 1,135 down) reported in Table 1 of Bie et al. [@bie2023comparative], while showing a similar global scale and a modest bias toward upregulation. Exact counts are not expected to match because the original paper used a different preprocessing and differential-expression pipeline than `Trimmomatic` / `HISAT2` / `featureCounts` / `DESeq2`.
-
-![Volcano plot of ciprofloxacin versus water across 4,651 annotated genes generated in Galaxy (thresholds: padj < 0.05, |log2FC| > 1; top 10 significant genes labeled).](../results/deseq2/volcano_plot.png){#fig-volcano width=82%}
-
-Because fold-change shrinkage was disabled, low-count genes were checked for $\log_2\text{FC}$ inflation. Sorting upregulated `protein_coding` genes purely by $\log_2\text{FC}$ pulled in low-count hits with `baseMean < 20`—including *ydeS* (`baseMean` 9.7, $\log_2\text{FC}$ +6.48), *gfcC* (15.3, +6.16), *ydiN* (6.8, +5.96), and *yghT* (5.6, +5.68)—whose `padj` values were orders of magnitude weaker ($10^{-6}$ to $10^{-4}$). Ranking by `padj` eliminated those low-count artifacts; every gene in the top 10 upregulated and downregulated lists had `baseMean` $\ge$ 924.9. Checking the two abundant ncRNAs seen in FastQC showed that *rnpB* (`b3123`, `baseMean` 173,156.1, $\log_2\text{FC}$ −0.22, `padj` 0.160) stayed unchanged, whereas *ssrA* (`b2621`, `baseMean` 698,752.0, $\log_2\text{FC}$ −1.79, `padj` $5.63 \times 10^{-35}$) decreased under ciprofloxacin.
+![Galaxy Volcano Plot of ciprofloxacin versus water across 4,651 annotated genes (padj < 0.05, |log2FC| > 1; top 10 significant genes labeled).](../results/deseq2/volcano_plot.png){#fig-volcano width=78%}
 
 ## Top 10 Upregulated and Downregulated Genes
-
-Ranking by `padj` (breaking ties by $|\log_2\text{FC}|$) yielded strong, well-expressed hits in both directions (@tbl-top-up and @tbl-top-down).
 
 | # | ID | Gene | Type | Mean | log2FC | padj |
 | :---: | :--- | :--- | :--- | ---: | ---: | ---: |
@@ -116,7 +128,7 @@ Ranking by `padj` (breaking ties by $|\log_2\text{FC}|$) yielded strong, well-ex
 
 : Top 10 significantly upregulated genes (padj < 0.05, log2FC > 1) ranked by padj from Galaxy Sort. {#tbl-top-up tbl-colwidths="[6,12,12,13,17,15,25]"}
 
-The top upregulated genes reflect three coordinated survival programs under fluoroquinolone stress. First, *recN* (double-strand break repair), *tisB* (SOS-induced membrane-depolarizing toxin linked to persister formation), and *sulA* (FtsZ cell-division inhibitor) are direct LexA-regulated SOS targets. Second, the entire *marRAB* locus (*marA*, *marR*, *marB*) rose 47- to 110-fold; MarA activates the AcrAB-TolC multidrug efflux pump and represses the OmpF outer-membrane porin via *micF*, lowering intracellular ciprofloxacin accumulation. Third, *garP* and *garD* (alongside *garL* at rank #12) reflect induction of galactarate/glucarate transport and catabolism, a metabolic pathway specifically noted for ciprofloxacin [@bie2023comparative].
+Top upregulated genes (@tbl-top-up) fall into three survival programs: LexA-regulated SOS DNA repair and arrest (*recN*, *tisB*, *sulA*), the *marRAB* multidrug resistance operon (*marA*, *marR*, *marB*, up 47–110×; MarA activates AcrAB-TolC efflux and represses OmpF porin via *micF*), and galactarate/glucarate catabolism (*garP*, *garD*, noted for ciprofloxacin [@bie2023comparative]).
 
 | # | ID | Gene | Type | Mean | log2FC | padj |
 | :---: | :--- | :--- | :--- | ---: | ---: | ---: |
@@ -133,11 +145,11 @@ The top upregulated genes reflect three coordinated survival programs under fluo
 
 : Top 10 significantly downregulated genes (padj < 0.05, log2FC < −1) ranked by padj from Galaxy Sort. All 10 are protein-coding (mRNA). {#tbl-top-down tbl-colwidths="[6,12,12,13,17,15,25]"}
 
-Downregulated genes were dominated by two functional modules: inorganic sulfur assimilation (*cysA*, *cysH*, *cysI*, *cysW*, *cysU*, spanning both the CysUWA sulfate/thiosulfate ABC transporter and the CysH/CysI reductive pathway for cysteine biosynthesis) and acid-stress survival (*asr*, *gadC*, *yhiM*, *ybaT*, with *gadB* and *gadA* immediately following at ranks #11 and #12). Strong repression of *rmf* (ribosome modulation factor, −5.52 $\log_2\text{FC}$) and the *cys* operons points to a broad shutdown of stationary-phase/acid-stress programs and anabolic sulfur assimilation while the cell redirects resources toward DNA repair and drug efflux.
+Top downregulated genes (@tbl-top-down) concentrate in assimilatory sulfate reduction and cysteine biosynthesis (*cysA*, *cysH*, *cysI*, *cysW*, *cysU*), acid-stress defense (*asr*, *gadC*, *yhiM*, *ybaT*), and ribosome hibernation (*rmf*), consistent with metabolic arrest during DNA-damage repair.
 
 ## SOS DNA-Damage Response and Ciprofloxacin Drug Targets
 
-All six canonical SOS response markers rose significantly (2.3- to 10.4-fold, `padj` $\le 1.11 \times 10^{-24}$; @tbl-sos). Double-strand breaks produced by gyrase poisoning expose single-stranded DNA, activating RecA nucleoprotein filaments that stimulate LexA autocleavage. Derepression then turns on homologous recombination (*recA*, *recN*), cell-division arrest (*sulA*), error-prone translesion polymerases (*dinB*, *umuC*, *umuD*), and persister-associated dormancy (*tisB*).
+All six canonical SOS markers rose 2.3- to 10.4-fold (padj $\le 1.11 \times 10^{-24}$; @tbl-sos), matching RecA-stimulated LexA autocleavage triggered by gyrase-mediated double-strand breaks. Direct drug targets shifted far more modestly (*gyrB* −1.03, *parE* +1.03; *gyrA*, *parC*, and *topA* below 2-fold) because ciprofloxacin poisons topoisomerase–DNA complexes post-translationally.
 
 | Group | Gene | Role | Mean | log2FC | FC | padj |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: |
@@ -155,15 +167,9 @@ All six canonical SOS response markers rose significantly (2.3- to 10.4-fold, `p
 
 : Differential expression of canonical SOS DNA-damage response genes, ciprofloxacin topoisomerase targets, and topoisomerase I under ciprofloxacin versus water. {#tbl-sos tbl-colwidths="[12,14,22,14,12,10,16]"}
 
-Direct ciprofloxacin target genes changed far more modestly than the SOS regulon (@tbl-sos): *gyrB* dropped 2-fold ($\log_2\text{FC}$ −1.03, padj $3.37 \times 10^{-12}$), *parE* rose 2-fold (+1.03, padj $1.24 \times 10^{-9}$), and *gyrA*, *parC*, and *topA* stayed below the 2-fold DEG cutoff. This matches fluoroquinolone physiology: ciprofloxacin poisons the enzyme–DNA cleavage complex directly at the protein level, so the transcriptional readout is dominated by downstream DNA-break repair and efflux, with little change in gyrase transcript levels.
+## AlphaFold 3 Target Selection, Confidence, and PyMOL Analysis
 
-## AlphaFold 3 Target Selection and Confidence Analysis
-
-Target selection prioritized compact, soluble, well-expressed protein-coding candidates suited to aqueous APBS electrostatics.
-
-For the upregulated target, MarA (`b1531`, UniProt P0ACH5, 127 aa; rank #4 overall, #3 protein-coding; baseMean 2,489.1, $\log_2\text{FC}$ +5.55, padj $5.48 \times 10^{-164}$) was chosen over higher-ranked entries because *recN* (#1, 553 aa) is a large coiled-coil ATPase, *tisB* (#2, 29 aa) is a short inner-membrane peptide, and *glnV* (#3) is a tRNA. MarA is a soluble cytoplasmic monomer with no signal peptide or transmembrane helices, so a single-chain AlphaFold 3 model represents its native oligomeric state directly.
-
-For the downregulated target, CysH (`b2762`, UniProt P17854, 244 aa; rank #3 overall; baseMean 924.9, $\log_2\text{FC}$ −5.30, padj $3.31 \times 10^{-132}$) was selected because higher-ranked *asr* (#1, 102 aa) is largely disordered and *cysA* (#2, 365 aa) is a peripheral membrane subunit of the CysUWA ABC transporter, while lower top-10 entries (*cysW*, *cysU*, *gadC*, *yhiM*, *ybaT*) are integral membrane proteins. CysH is a soluble cytoplasmic phosphoadenosine phosphosulfate (PAPS) reductase with no signal peptide. Because native CysH functions as a homodimer, the single-chain prediction models one protomer with an exposed dimer interface.
+Compact, soluble, well-expressed cytoplasmic proteins were chosen for aqueous APBS modeling. Upregulated MarA (`b1531`, P0ACH5, 127 aa; #4 overall, #3 protein-coding) was picked over *recN* (553 aa coiled-coil ATPase), *tisB* (29 aa membrane peptide), and *glnV* (tRNA); it is a native monomer with no signal peptide. Downregulated CysH (`b2762`, P17854, 244 aa; #3 overall) was picked over *asr* (disordered) and *cysA*/*cysW*/*cysU*/*gadC*/*yhiM*/*ybaT* (membrane-associated); native CysH is a homodimer, so the single-chain prediction models one protomer with an exposed dimer interface.
 
 | AlphaFold 3 Metric | MarA (P0ACH5, 127 aa) | CysH (P17854, 244 aa) |
 | :--- | :---: | :---: |
@@ -171,34 +177,26 @@ For the downregulated target, CysH (`b2762`, UniProt P17854, 244 aa; rank #3 ove
 | Disordered fraction / clashes | 0.02 / 0.0 | 0.00 / 0.0 |
 | Mean / Median C$\alpha$ pLDDT | 91.40 / 94.72 | 95.67 / 98.43 |
 | C$\alpha$ pLDDT range (min–max) | 47.18–98.68 | 63.39–98.99 |
-| Very high (> 90) | 97 aa (76.4%) | 212 aa (86.9%) |
-| Confident (70–90) | 25 aa (19.7%) | 31 aa (12.7%) |
-| Low (50–70) | 2 aa (1.6%) | 1 aa (0.4%) |
-| Very low (< 50) | 3 aa (2.4%) | 0 aa (0.0%) |
+| Very high (> 90) / Confident (70–90) | 97 (76.4%) / 25 (19.7%) | 212 (86.9%) / 31 (12.7%) |
+| Low (50–70) / Very low (< 50) | 2 (1.6%) / 3 (2.4%) | 1 (0.4%) / 0 (0.0%) |
 | Residues with pLDDT < 70 | 123–127 (C-terminal tail) | 1 (N-terminus only) |
 | Mean / Max PAE (Å) | 4.13 / 28.30 | 2.65 / 24.10 |
 
-: AlphaFold 3 monomer confidence metrics parsed from `summary_confidences_0.json`, `full_data_0.json`, and `model_0.cif` C$\alpha$ B-factors. {#tbl-af3 tbl-colwidths="[36,32,32]"}
+: AlphaFold 3 monomer confidence metrics parsed from `summary_confidences_0.json`, `full_data_0.json`, and `model_0.cif`. {#tbl-af3 tbl-colwidths="[36,32,32]"}
 
-Both predictions achieved high global fold confidence (pTM 0.86 for MarA and 0.95 for CysH) with zero steric clashes (@tbl-af3 and @fig-af3-server). Over 96% of MarA residues and 99.6% of CysH residues scored pLDDT $\ge$ 70. In MarA, low confidence was restricted to the last five C-terminal residues (123–127), which also produced the thin light-green border at the edge of the PAE matrix. In CysH, only the N-terminal methionine (residue 1, pLDDT 63.39) fell below 70, and the PAE plot stayed uniformly dark green (mean 2.65 Å) across the full catalytic domain.
+Both models reached high fold confidence (pTM 0.86 and 0.95; zero clashes; >96% of residues at pLDDT $\ge$ 70), with low confidence confined to MarA's five C-terminal residues (`123–127`) and CysH's N-terminal methionine (`residue 1`; @tbl-af3, @fig-af3-results).
 
-![AlphaFold Server output views showing pLDDT-colored 3D models and PAE matrices for MarA (P0ACH5, left) and CysH (P17854, right).](../results/figures/fig_af3_server.png){#fig-af3-server width=98%}
+![AlphaFold Server 3D pLDDT models and PAE matrices for (A–B) MarA (P0ACH5, 127 aa) and (C–D) CysH (P17854, 244 aa).](../results/figures/plates/plate_17_step9_af3_results.png){#fig-af3-results width=98%}
 
-## PyMOL Structural and Surface Analysis
+In PyMOL, MarA forms an all-$\alpha$-helical dual helix-turn-helix (HTH) fold with a buried hydrophobic core and a continuous positively charged (blue) APBS band across its DNA-binding face (@fig-mara-pymol), matching the anionic phosphate backbone of *acrAB* and *micF* promoters. CysH forms a mixed $\alpha/\beta$ Rossmann-like fold with an acidic exterior framing a positively charged central cleft (@fig-cysh-pymol), where polyanionic phosphoadenosine phosphosulfate (PAPS) binds during reduction to sulfite.
 
-The PyMOL three-view renders connect both predicted folds directly to their biochemical roles (@fig-mara-pymol and @fig-cysh-pymol).
+![PyMOL three-view structural analysis of upregulated MarA (P0ACH5, 127 aa): (A) DSSP secondary structure, (B) Eisenberg (1984) hydrophobicity, and (C) APBS electrostatic potential at pH 7.4 in 0.15 M NaCl (−5 to +5 kBT/e).](../results/figures/fig_mara_p0ach5_3views.png){#fig-mara-pymol width=98%}
 
-MarA adopts an all-$\alpha$-helical fold composed of two helix-turn-helix (HTH) DNA-binding subdomains connected by a central linker helix, with zero $\beta$-strands (@fig-mara-pymol A). Hydrophobic residues pack into the helical core while polar and charged side chains line the exterior (@fig-mara-pymol B), matching its cytoplasmic solubility. On the APBS electrostatic surface at pH 7.4 and 0.15 M NaCl (@fig-mara-pymol C), a broad, continuous positively charged (blue) band runs across the DNA-recognition face of the two HTH motifs, which matches the negatively charged phosphate backbone of target promoters (*acrAB*, *micF*).
-
-![PyMOL three-view structural analysis of upregulated MarA (P0ACH5, 127 aa): (A) DSSP secondary structure, (B) Eisenberg (1984) hydrophobicity on the molecular surface, and (C) APBS electrostatic potential at pH 7.4 in 0.15 M NaCl (−5 to +5 kBT/e).](../results/figures/fig_mara_p0ach5_3views.png){#fig-mara-pymol width=98%}
-
-CysH forms a compact mixed $\alpha/\beta$ Rossmann-like fold with a central parallel $\beta$-sheet flanked by $\alpha$-helices (@fig-cysh-pymol A). Its molecular surface mixes polar exterior patches with localized hydrophobic areas (@fig-cysh-pymol B), consistent with a soluble cytoplasmic enzyme that also buries a hydrophobic patch at its native homodimer interface. At pH 7.4 and 0.15 M NaCl, the outer surface of the protomer is largely acidic (red), framing a distinct positively charged (blue) central cleft (@fig-cysh-pymol C) where the polyanionic substrate phosphoadenosine phosphosulfate (PAPS) binds during reduction to sulfite.
-
-![PyMOL three-view structural analysis of downregulated CysH (P17854, 244 aa, monomeric protomer): (A) DSSP secondary structure, (B) Eisenberg (1984) hydrophobicity on the molecular surface, and (C) APBS electrostatic potential at pH 7.4 in 0.15 M NaCl (−5 to +5 kBT/e).](../results/figures/fig_cysh_p17854_3views.png){#fig-cysh-pymol width=98%}
+![PyMOL three-view structural analysis of downregulated CysH (P17854, 244 aa, monomeric protomer): (A) DSSP secondary structure, (B) Eisenberg (1984) hydrophobicity, and (C) APBS electrostatic potential at pH 7.4 in 0.15 M NaCl (−5 to +5 kBT/e).](../results/figures/fig_cysh_p17854_3views.png){#fig-cysh-pymol width=98%}
 
 # Conclusion
 
-Ciprofloxacin reshaped transcription across 1,727 *E. coli* K-12 MG1655 genes (`padj < 0.05`, $|\log_2\text{FC}| > 1$; 1,003 up, 724 down). All six canonical SOS genes (*sulA*, *recA*, *umuC*, *umuD*, *dinB*, *lexA*) rose 2.3- to 10.4-fold alongside the *marRAB* multidrug efflux operon and *gar* sugar-acid metabolism, while acid-stress genes (*asr*, *gadC*, *yhiM*), ribosome hibernation (*rmf*), and assimilatory sulfate reduction (*cysA*, *cysH*, *cysI*, *cysW*, *cysU*) dropped sharply. AlphaFold 3 predicted high-confidence folds for MarA (`pTM` 0.86) and CysH (`pTM` 0.95), and PyMOL surface analysis resolved the positively charged dual-HTH DNA-binding face of MarA and the cationic PAPS-binding cleft of CysH.
+Ciprofloxacin altered expression of 1,727 *E. coli* K-12 MG1655 genes (padj < 0.05, $|\log_2\text{FC}| > 1$; 1,003 up, 724 down), activating all six canonical SOS markers (2.3–10.4×), the *marRAB* efflux operon, and *gar* catabolism while repressing acid-stress defense (*asr*, *gadC*, *yhiM*), *rmf*, and assimilatory sulfate reduction (*cysA/H/I/W/U*). AlphaFold 3 and PyMOL surface analysis linked high-confidence folds for MarA (pTM 0.86) and CysH (pTM 0.95) to MarA's cationic dual-HTH DNA-binding face and CysH's positively charged PAPS-binding cleft.
 
 # References {.unnumbered}
 
