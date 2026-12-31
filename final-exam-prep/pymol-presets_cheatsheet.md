@@ -6,10 +6,10 @@ Script: [pymol_presets.py](pymol_presets.py) (reuses [color_h.py](../lectures/le
 
 ```bash
 # Open a structure with presets auto-loaded (Linux/Wayland GUI)
-QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol -r final-exam/pymol_presets.py path/to/model_0.cif
+QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol -r final-exam-prep/pymol_presets.py path/to/model_0.cif
 
 # Or inside an already-open PyMOL window
-run final-exam/pymol_presets.py
+run final-exam-prep/pymol_presets.py
 ```
 
 ## Function Keys (Zero Typing)
@@ -28,33 +28,33 @@ run final-exam/pymol_presets.py
 ### 1. Full 3-View AF3 + APBS Export (Audit-Compliant)
 ```text
 # 1) Orient your loaded protein (model_0) nicely in the GUI, then:
-p_3views , final-exam/fig_my_prot
+p_3views , final-exam-prep/fig_my_prot
 
 # 2) Run PDB2PQR + APBS (0.15 M salt, auto-bumps dime <= 0.50 A, disables model_0, loads .pqr + .dx):
 p_apbs my_prot, path/to/model_0.cif
 
 # 3) Re-apply the locked camera angle and shoot View C (red=-, white=0, blue=+):
 p_apply
-p_shot final-exam/fig_my_prot_electrostatic.png
+p_shot final-exam-prep/fig_my_prot_electrostatic.png
 ```
 *(Optional: add `p_esp my_prot, , 5, 1` before `p_shot` to show the built-in colorbar without reloading `.dx`, or use `p_hphob , cont` for the continuous teal–cream–ochre hydrophobicity scale.)*
 
 ### 2. Active Site / Mutation Zoom + H-Bonds
 ```text
 p_focus resi 265-268
-p_shot final-exam/fig_active_site.png
+p_shot final-exam-prep/fig_active_site.png
 ```
 
 ### 3. Complex Interface (e.g., Chain A vs B)
 ```text
 p_interface my_complex, A, B
-p_shot final-exam/fig_interface.png
+p_shot final-exam-prep/fig_interface.png
 ```
 
 ### 4. 3D Structure Alignment + RMSD
 ```text
 p_align mobile_obj, target_obj
-p_shot final-exam/fig_align.png
+p_shot final-exam-prep/fig_align.png
 ```
 
 ## 3 Audit Traps Prevented Automatically

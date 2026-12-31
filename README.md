@@ -27,7 +27,8 @@ prac-bioinfo-2026/
 │       ├── audits/                  # Dated pipeline & report audits
 │       └── data/                    # SRR lists + gitignored fastq/, trimmed/, ref/, af3_raw/
 ├── prelabs/                         # Pre-lab notes, figures & assignment prompts
-├── final-exam/                      # Final exam materials
+├── final-exam/                      # Final exam questions & answers (2026-12-30)
+├── final-exam-prep/                 # Final exam preparation materials & dry-run outputs
 ├── group-project/                   # Cross-lesson Group 04 RNA-seq project (PRJNA964723)
 │   ├── docs/                        # Guides, plans, pipeline figures & reports/
 │   │   └── reports/                 # Lab report 1 PDF & Week 1 QC report/figures

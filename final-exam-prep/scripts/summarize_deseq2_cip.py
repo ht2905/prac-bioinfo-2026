@@ -5,16 +5,16 @@ Case study: Ciprofloxacin vs. water vehicle (E. coli K-12 MG1655, PRJNA910221 / 
 Requires:   Python 3.10+ (standard library only).
 
 Usage:
-    uv run python3 final-exam/scripts/summarize_deseq2_cip.py
+    uv run python3 final-exam-prep/scripts/summarize_deseq2_cip.py
 
 Inputs:
     - Raw headerless 7-column Galaxy DESeq2 table (lfc_shrinkage_type = none):
       gene_id, baseMean, log2FoldChange, lfcSE, stat, pvalue, padj
-      saved at final-exam/results/deseq2/deseq2_results.tsv
+      saved at final-exam-prep/results/deseq2/deseq2_results.tsv
     - RefSeq GTF annotation (GCF_000005845.2 / ASM584v2 genomic.gtf)
 
 Output:
-    - Annotated CSV at final-exam/results/deseq2/deseq2_annotated.csv
+    - Annotated CSV at final-exam-prep/results/deseq2/deseq2_annotated.csv
       sorted by (padj, -|log2FoldChange|), joined strictly on gene_id.
 """
 

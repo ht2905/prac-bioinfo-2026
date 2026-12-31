@@ -4,10 +4,10 @@ Loads clean studio screenshot defaults, imports course helpers (color_h.py and
 InterfaceResidues.py), and registers fast CLI commands + F1-F6 shortcuts.
 
 Launch (GUI, recommended on Linux/Wayland):
-    QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol -r final-exam/pymol_presets.py model_0.cif
+    QT_QPA_PLATFORM=xcb mamba run -n sbvs pymol -r final-exam-prep/pymol_presets.py model_0.cif
 
 Or inside an already-open PyMOL window:
-    run final-exam/pymol_presets.py
+    run final-exam-prep/pymol_presets.py
     p_help
 """
 
