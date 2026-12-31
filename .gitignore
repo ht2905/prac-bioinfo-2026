@@ -182,3 +182,6 @@ io.mc
 # Script-generated figures & build outputs (keep sources tracked)
 **/figures/generated/
 **/build/
+
+# Temporary exam answer draft
+final-exam/answer-temp.md

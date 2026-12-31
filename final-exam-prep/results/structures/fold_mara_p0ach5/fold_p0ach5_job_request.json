@@ -1,0 +1,18 @@
+[{
+ "name": "P0ACH5",
+ "modelSeeds": [
+  "1250625352"
+ ],
+ "sequences": [
+  {
+   "proteinChain": {
+    "sequence": "MSRRNTDAITIHSILDWIEDNLESPLSLEKVSERSGYSKWHLQRMFKKETGHSLGQYIRSRKMTEIAQKLKESNEPILYLAERYGFESQQTLTRTFKNYFDVPPHKYRMTNMQGESRFLHPLNHYNS",
+    "count": 1,
+    "useStructureTemplate": true
+   }
+  }
+ ],
+ "dialect": "alphafoldserver",
+ "version": 3
+}
+]
